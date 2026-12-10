@@ -1,4 +1,5 @@
 import 'dockview-react/dist/styles/dockview.css';
+import '@/theme/dockview.css';
 import './App.css'
 import EditorTab from "./editor/EditorTab.tsx";
 import ComponentTree from "./components/ComponentTree.tsx";
@@ -14,6 +15,8 @@ import {
 import {ReactFlowProvider} from "@xyflow/react";
 import {PropertiesPanel} from "@/editor/properties/PropertiesPanel.tsx";
 import {useColorMode} from "@/theme/useColorMode.ts";
+import {StripeTab} from "@/layout/StripeTab.tsx";
+import {ToolWindow} from "@/layout/ToolWindow.tsx";
 
 function App() {
   const {mode} = useColorMode();
@@ -24,10 +27,10 @@ function App() {
       return EditorTab();
     },
     componentTree: () => {
-      return ComponentTree();
+      return <ToolWindow title='Components'><ComponentTree/></ToolWindow>;
     },
     componentProperties: () => {
-      return PropertiesPanel();
+      return <ToolWindow title='Properties'><PropertiesPanel/></ToolWindow>;
     },
   }
 
@@ -42,26 +45,32 @@ function App() {
     const leftGroup = api.addEdgeGroup('left', {
       id: 'left-group',
       initialSize: 323,
+      collapsedSize: 40,
       minimumSize: 180
     })
 
     api.addPanel({
       id: 'component-tree',
       component: 'componentTree',
-      title: 'Component Tree',
+      title: 'Components',
+      tabComponent: 'stripe',
+      params: {icon: 'components'},
       position: { referenceGroup: leftGroup.id }
     })
 
     const rightGroup = api.addEdgeGroup('right', {
         id: 'right-group',
         initialSize: 360,
+        collapsedSize: 40,
         minimumSize: 320
     })
 
     api.addPanel({
       id: 'component-properties',
       component: 'componentProperties',
-      title: 'Component Properties',
+      title: 'Properties',
+      tabComponent: 'stripe',
+      params: {icon: 'properties'},
       position: { referenceGroup: rightGroup.id }
     })
   }
@@ -75,6 +84,7 @@ function App() {
               <DockviewReact
                   theme={{...(isDark ? themeDark : themeLight), gap: 8}}
                   components={components}
+                  tabComponents={{stripe: StripeTab}}
                   onReady={onReady}></DockviewReact>
             </div>
           </div>

@@ -23,6 +23,7 @@ import {PoweredEdge} from "@/editor/PoweredEdge.tsx";
 import {enqueueTriggeredNode} from "@/simulation/EventQueue.ts";
 import {getSimulationState, stepSimulation} from "@/simulation/SimulationManager.ts";
 import {latchTypes} from "@/components/latches";
+import {useColorMode} from "@/theme/useColorMode.ts";
 
 const nodeTypes = {
     ...logicGateTypes,
@@ -54,6 +55,7 @@ const initialEdges: Edge[] = [
 ];
 
 function EditorTab() {
+    const {mode} = useColorMode();
     const [nodes, setNodes] = useState(initialNodes);
     const [edges, setEdges] = useState(initialEdges);
 
@@ -168,7 +170,7 @@ function EditorTab() {
                 onNodesDelete={onNodesDelete}
                 onEdgesChange={onEdgesChange}
                 onConnect={onConnect}
-                colorMode={'system'}
+                colorMode={mode}
                 fitView
                 defaultEdgeOptions={defaultEdgeOptions}
                 connectionLineType={ConnectionLineType.SmoothStep}

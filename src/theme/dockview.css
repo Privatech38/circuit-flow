@@ -1,0 +1,115 @@
+/*
+ * Dockview skin: IntelliJ "Islands" look. Rounded panels float on the tinted window
+ * frame (--bg) with a gap between them; no hairline borders.
+ * All colours come from the shared CSS variables defined by the MUI theme (src/theme).
+ * Must be imported after dockview's own stylesheet.
+ */
+.dockview-theme-light,
+.dockview-theme-dark {
+  --dv-tabs-and-actions-container-font-size: 12px;
+  --dv-tabs-and-actions-container-height: 36px;
+  --dv-tab-font-size: 12px;
+  --dv-tab-margin: 4px 2px;
+  --dv-border-radius: 12px;
+  --dv-tab-border-radius: 6px;
+  --dv-sash-border-radius: 0px;
+  --dv-dropdown-border-radius: 8px;
+  --dv-spacing-padding: 0px;
+
+  --dv-group-view-background-color: var(--panel);
+  --dv-tabs-and-actions-container-background-color: var(--panel);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--accent-bg);
+  --dv-activegroup-hiddenpanel-tab-background-color: transparent;
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--hover-bg);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: transparent;
+  --dv-tab-divider-color: transparent;
+
+  --dv-activegroup-visiblepanel-tab-color: var(--text-h);
+  --dv-activegroup-hiddenpanel-tab-color: var(--text);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--text-h);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--text);
+
+  --dv-separator-border: transparent;
+  --dv-paneview-header-border-color: var(--border);
+  --dv-icon-hover-background-color: var(--hover-bg);
+  --dv-drag-over-background-color: var(--accent-bg);
+  --dv-drag-over-border-color: var(--accent);
+  --dv-edge-dock-indicator-color: var(--accent);
+  --dv-sash-color: transparent;
+  --dv-active-sash-color: var(--accent);
+  --dv-scrollbar-background-color: var(--border);
+  --dv-tabs-container-scrollbar-color: var(--border);
+  --dv-floating-box-shadow: var(--shadow);
+  --dv-floating-border: 1px solid var(--border);
+}
+
+/* Each tool window is an island. */
+.dv-groupview {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.dockview-theme-light .dv-tab,
+.dockview-theme-dark .dv-tab {
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.dockview-theme-light .dv-tab.dv-inactive-tab:hover,
+.dockview-theme-dark .dv-tab.dv-inactive-tab:hover {
+  background-color: var(--hover-bg);
+  color: var(--text-h);
+}
+
+/* The centre grid's container is transparent so the editor's rounded corners show the frame. */
+.dockview-theme-light .dv-dockview,
+.dockview-theme-dark .dv-dockview {
+  background: transparent;
+}
+
+/*
+ * Side panels: the edge group's header is an icon stripe sitting directly on the window frame,
+ * and only the content next to it is an island.
+ */
+.dockview-theme-light .dv-groupview.dv-groupview-edge,
+.dockview-theme-dark .dv-groupview.dv-groupview-edge {
+  --dv-tabs-and-actions-container-height: 40px;
+  --dv-tabs-and-actions-container-background-color: transparent;
+  background: transparent;
+  border-radius: 0;
+}
+
+.dv-groupview.dv-groupview-edge > .dv-content-container {
+  background: var(--panel);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.dv-groupview.dv-groupview-edge.dv-groupview-header-left > .dv-content-container {
+  margin-left: 4px;
+}
+
+.dv-groupview.dv-groupview-edge.dv-groupview-header-right > .dv-content-container {
+  margin-right: 4px;
+}
+
+.dv-groupview.dv-groupview-edge .dv-tab {
+  width: 32px;
+  height: 32px;
+  margin: 0 4px 4px;
+  padding: 0;
+  border-radius: 8px;
+}
+
+.stripe-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+/* A collapsed tool window has no highlighted stripe button. */
+.dockview-theme-light .dv-groupview.dv-edge-collapsed .dv-tab.dv-active-tab:not(:hover),
+.dockview-theme-dark .dv-groupview.dv-edge-collapsed .dv-tab.dv-active-tab:not(:hover) {
+  background-color: transparent;
+}

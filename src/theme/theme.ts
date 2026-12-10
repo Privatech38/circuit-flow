@@ -5,13 +5,13 @@ export type ColorMode = 'light' | 'dark';
 const fontSans = '"Inter", "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif';
 const fontMono = '"JetBrains Mono", ui-monospace, Consolas, monospace';
 
-/** IntelliJ New UI inspired palettes. */
+/** IntelliJ "Islands" inspired palettes: tinted window frame with lighter/darker panel islands on top. */
 const palettes = {
     light: {
         primary: '#3574f0',
-        background: '#f7f8fa',
+        background: '#e6e9f0',
         paper: '#ffffff',
-        divider: '#ebecf0',
+        divider: '#dcdfe6',
         text: '#1e1f22',
         textSecondary: '#6c707e',
         hover: 'rgba(0, 0, 0, 0.06)',
@@ -21,14 +21,14 @@ const palettes = {
     },
     dark: {
         primary: '#548af7',
-        background: '#1e1f22',
-        paper: '#2b2d30',
-        divider: '#393b40',
+        background: '#1a1b1e',
+        paper: '#27282c',
+        divider: '#383a40',
         text: '#dfe1e5',
         textSecondary: '#9da0a8',
         hover: 'rgba(255, 255, 255, 0.08)',
         shadow: 'rgba(0, 0, 0, 0.5) 0 4px 12px',
-        componentFill: '#2b2d30',
+        componentFill: '#27282c',
         componentStroke: '#9da0a8',
     },
 } as const;
@@ -84,6 +84,7 @@ export function themeCssVariables(mode: ColorMode, theme: Theme): Record<string,
         '--text': p.textSecondary,
         '--text-h': p.text,
         '--bg': p.background,
+        '--panel': p.paper,
         '--hover-bg': p.hover,
         '--border': p.divider,
         '--code-bg': p.paper,
