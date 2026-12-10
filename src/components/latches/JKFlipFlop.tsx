@@ -4,8 +4,7 @@ import {
 } from '@xyflow/react';
 import JKFlipFlopSVG from '@assets/components/latches/JKFlipFlop.svg?react'
 import type {CircuitComponent} from "@/components/Component.ts";
-import {getHandleState} from "@/simulation/ReactFlowUtils.ts";
-import {setHandleOutputUpdate} from "@/simulation/WireManager.ts";
+import {getWireState, setHandleOutputUpdate} from "@/simulation/WireManager.ts";
 
 export const JKFlipFlop: CircuitComponent = {
     initialize: (node: Node) => {
@@ -22,8 +21,8 @@ export const JKFlipFlop: CircuitComponent = {
         const isJOn = inputSnapshot.has("J");
         const isKOn = inputSnapshot.has("K");
 
-        let Q = getHandleState(node, { id: "Q" });
-        let Q_not = getHandleState(node, { id: "Q_not" });
+        let Q = getWireState(node, "Q");
+        let Q_not = getWireState(node, "Q_not");
 
         if (!isJOn && !isKOn) {
             // Hold

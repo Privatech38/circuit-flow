@@ -4,8 +4,7 @@ import {
 } from '@xyflow/react';
 import TFlipFlopSVG from '@assets/components/latches/TFlipFlop.svg?react'
 import type {CircuitComponent} from "@/components/Component.ts";
-import {getHandleState} from "@/simulation/ReactFlowUtils.ts";
-import {setHandleOutputUpdate} from "@/simulation/WireManager.ts";
+import {getWireState, setHandleOutputUpdate} from "@/simulation/WireManager.ts";
 
 export const TFlipFlop: CircuitComponent = {
     initialize: (node: Node) => {
@@ -21,8 +20,8 @@ export const TFlipFlop: CircuitComponent = {
 
         const isTOn = inputSnapshot.has("T");
 
-        let Q = getHandleState(node, { id: "Q" });
-        let Q_not = getHandleState(node, { id: "Q_not" });
+        let Q = getWireState(node, "Q");
+        let Q_not = getWireState(node, "Q_not");
 
         if (isTOn) {
             // Toggle

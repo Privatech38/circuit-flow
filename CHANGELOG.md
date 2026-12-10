@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Clock continuing to tick after the simulation was stopped
+- T flip-flop never toggling back, and JK flip-flop not toggling or holding its state
 
 ## [0.3.0] - 2026-09-21
 
