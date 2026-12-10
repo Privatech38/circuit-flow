@@ -19,6 +19,7 @@ import {PropertiesPanel} from "@/editor/properties/PropertiesPanel.tsx";
 import {useColorMode} from "@/theme/useColorMode.ts";
 import {StripeTab} from "@/layout/StripeTab.tsx";
 import {ToolWindow} from "@/layout/ToolWindow.tsx";
+import {SignalsPanel} from "@/signals/SignalsPanel.tsx";
 
 function App() {
   const {mode} = useColorMode();
@@ -35,6 +36,9 @@ function App() {
     },
     componentProperties: () => {
       return <ToolWindow title='Properties'><PropertiesPanel/></ToolWindow>;
+    },
+    signals: () => {
+      return <SignalsPanel/>;
     },
   }
 
@@ -78,6 +82,22 @@ function App() {
       tabComponent: 'stripe',
       params: {icon: 'properties'},
       position: { referenceGroup: rightGroup.id }
+    })
+
+    const bottomGroup = api.addEdgeGroup('bottom', {
+      id: 'bottom-group',
+      initialSize: 240,
+      collapsedSize: 40,
+      minimumSize: 140
+    })
+
+    api.addPanel({
+      id: 'signals',
+      component: 'signals',
+      title: 'Signals',
+      tabComponent: 'stripe',
+      params: {icon: 'signals'},
+      position: { referenceGroup: bottomGroup.id }
     })
   }
 

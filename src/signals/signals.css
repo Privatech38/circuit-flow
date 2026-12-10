@@ -1,0 +1,26 @@
+.waveform {
+    display: block;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+}
+
+.waveform-line {
+    fill: none;
+    stroke: var(--signal-high);
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+.waveform-fill {
+    fill: var(--signal-high);
+    opacity: 0.15;
+}
+
+.signal-cursor {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--text);
+    pointer-events: none;
+}
