@@ -12,6 +12,7 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 /**
  * This component is a placeholder for FormControl to correctly set the shrink label state on SSR.
  */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- the signature drives MUI's SSR detection
 function SSRInitialFilled(_: BaseNumberField.Root.Props) {
     return null;
 }

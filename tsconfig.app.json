@@ -22,11 +22,10 @@
     "noFallthroughCasesInSwitch": true,
 
     /* Import aliases */
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"],
+      "@/*": ["./src/*"],
       "@assets/*": [
-        "src/assets/*"
+        "./src/assets/*"
       ]
     }
   },

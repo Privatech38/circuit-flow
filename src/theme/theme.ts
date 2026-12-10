@@ -13,13 +13,13 @@ const palettes = {
         paper: '#ffffff',
         divider: '#dcdfe6',
         text: '#1e1f22',
-        textSecondary: '#6c707e',
+        textSecondary: '#5f636f',
         hover: 'rgba(0, 0, 0, 0.06)',
         shadow: 'rgba(0, 0, 0, 0.12) 0 4px 12px',
         componentFill: '#ffffff',
         componentStroke: '#555555',
         grid: '#d3d6de',
-        wire: '#9da0a8',
+        wire: '#868a93',
         signalHigh: '#12a150',
         success: '#208a3c',
         warning: '#c76e00',
@@ -71,7 +71,11 @@ export function createAppTheme(mode: ColorMode): Theme {
             button: {textTransform: 'none', fontWeight: 500},
         },
         components: {
-            MuiButtonBase: {defaultProps: {disableRipple: true}},
+            MuiButtonBase: {
+                defaultProps: {disableRipple: true},
+                // The ripple was also MUI's keyboard focus indicator, so draw one instead.
+                styleOverrides: {root: {'&.Mui-focusVisible': {outline: `2px solid ${p.primary}`, outlineOffset: -2}}},
+            },
             MuiButton: {
                 defaultProps: {size: 'small', disableElevation: true},
                 styleOverrides: {root: {minWidth: 0}},
