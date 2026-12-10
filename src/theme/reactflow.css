@@ -1,0 +1,48 @@
+/*
+ * React Flow skin. Colours come from the shared CSS variables defined by the MUI theme.
+ * Must be imported after React Flow's own stylesheet.
+ */
+.react-flow {
+  --xy-background-color: var(--panel);
+  --xy-background-pattern-color: var(--grid);
+
+  --xy-edge-stroke: var(--wire);
+  --xy-edge-stroke-selected: var(--accent);
+  --xy-connectionline-stroke: var(--accent);
+  --xy-handle-background-color: var(--component-stroke);
+  --xy-handle-border-color: var(--panel);
+
+  --xy-selection-background-color: var(--accent-bg);
+  --xy-selection-border: 1px solid var(--accent-border);
+
+  --xy-controls-button-background-color: var(--panel);
+  --xy-controls-button-background-color-hover: var(--hover-bg);
+  --xy-controls-button-color: var(--text);
+  --xy-controls-button-color-hover: var(--text-h);
+  --xy-controls-button-border-color: transparent;
+  --xy-controls-box-shadow: none;
+
+  --xy-minimap-background-color: var(--panel);
+  --xy-minimap-mask-background-color: var(--hover-bg);
+  --xy-minimap-node-background-color: var(--wire);
+
+  --xy-attribution-background-color: transparent;
+}
+
+/* Zoom controls and minimap float as small islands of their own. */
+.react-flow__controls,
+.react-flow__minimap {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Hover layers a translucent colour, so keep the panel colour behind it. */
+.react-flow__controls {
+  background: var(--panel);
+}
+
+.react-flow__controls-button:hover {
+  box-shadow: inset 0 0 0 100px var(--hover-bg);
+  background: transparent;
+}

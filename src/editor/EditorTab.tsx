@@ -12,6 +12,7 @@ import {
 } from '@xyflow/react';
 import {getEdgeId} from '@xyflow/system';
 import '@xyflow/react/dist/style.css';
+import '@/theme/reactflow.css';
 import {LogicGate, logicGateTypes} from "@/components/gates";
 import {Input, inputTypes} from "@/components/input";
 import {Output, outputTypes} from "@/components/output";

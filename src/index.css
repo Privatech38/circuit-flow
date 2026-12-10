@@ -8,13 +8,13 @@ body {
 }
 
 .react-flow__edge path.signal-high {
-  stroke: #00ff88;
+  stroke: var(--signal-high);
   animation: wire-pulse 0.4s ease-in-out infinite alternate;
-  filter: drop-shadow(0 0 4px #00ff88);
+  filter: drop-shadow(0 0 3px var(--signal-high));
 }
 
 .light-bulb {
-  fill: #fff;
+  fill: var(--component-fill);
 }
 
 .light-bulb.signal-high {
