@@ -8,12 +8,11 @@ import type {CSSProperties} from 'react';
 import LightSVG from '@assets/components/output/Light.svg?react';
 import type {CircuitComponent, CircuitComponentData} from "@/components/Component.tsx";
 import ColorSelector from "@/components/configuration/ColorSelector.tsx";
+import {DEFAULT_LIGHT_COLOR} from "@/components/configuration/defaults.ts";
 
 export type LightData = CircuitComponentData & {
     color?: string;
 }
-
-const DEFAULT_LIGHT_COLOR = "#f00";
 
 export const Light: CircuitComponent = {
     evaluate: (node: Node, inputSnapshot: Set<string>) => {
