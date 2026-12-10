@@ -1,9 +1,11 @@
 import 'dockview-react/dist/styles/dockview.css';
 import '@/theme/dockview.css';
 import './App.css'
+import {useEffect} from "react";
 import EditorTab from "./editor/EditorTab.tsx";
 import ComponentTree from "./components/ComponentTree.tsx";
 import Toolbar from "@/toolbar/Toolbar.tsx";
+import {startMcpBridgeClient} from "@/bridge/wsClient.ts";
 import {
   type DockviewApi,
   DockviewReact,
@@ -21,6 +23,8 @@ import {ToolWindow} from "@/layout/ToolWindow.tsx";
 function App() {
   const {mode} = useColorMode();
   const isDark = mode === 'dark';
+
+  useEffect(() => startMcpBridgeClient(), []);
 
   const components: Record<string, React.FunctionComponent<IDockviewPanelProps>> = {
     editor: () => {
