@@ -18,6 +18,9 @@ const palettes = {
         shadow: 'rgba(0, 0, 0, 0.12) 0 4px 12px',
         componentFill: '#ffffff',
         componentStroke: '#555555',
+        success: '#208a3c',
+        warning: '#c76e00',
+        error: '#db3b4b',
     },
     dark: {
         primary: '#548af7',
@@ -30,6 +33,9 @@ const palettes = {
         shadow: 'rgba(0, 0, 0, 0.5) 0 4px 12px',
         componentFill: '#27282c',
         componentStroke: '#9da0a8',
+        success: '#5fad65',
+        warning: '#e08855',
+        error: '#db5c5c',
     },
 } as const;
 
@@ -39,6 +45,9 @@ export function createAppTheme(mode: ColorMode): Theme {
         palette: {
             mode,
             primary: {main: p.primary},
+            success: {main: p.success},
+            warning: {main: p.warning},
+            error: {main: p.error},
             background: {default: p.background, paper: p.paper},
             divider: p.divider,
             text: {primary: p.text, secondary: p.textSecondary},

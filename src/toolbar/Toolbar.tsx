@@ -1,7 +1,7 @@
-import 'material-symbols/rounded.css'
-import './Toolbar.css'
-import type {ButtonHTMLAttributes} from "react";
 import {useSyncExternalStore} from "react";
+import {Box, Divider, IconButton, Toolbar as MuiToolbar, Tooltip, Typography} from '@mui/material';
+import {PauseRounded, PlayArrowRounded, StopRounded} from '@mui/icons-material';
+import {ColorModeSwitch} from './ColorModeSwitch.tsx';
 import {
     getSimulationState,
     pauseSimulation,
@@ -15,55 +15,38 @@ export default function Toolbar() {
 
     const simulationState = useSyncExternalStore(subscribeToSimulationState, getSimulationState);
 
-    interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-        children: React.ReactNode;
-    }
+    // One button position for run, pause and resume, so it doesn't jump (and keeps focus).
+    const primary = {
+        stopped: {label: 'Run simulation', color: 'success', Icon: PlayArrowRounded, onClick: startSimulation},
+        running: {label: 'Pause simulation', color: 'warning', Icon: PauseRounded, onClick: pauseSimulation},
+        paused: {label: 'Resume simulation', color: 'success', Icon: PlayArrowRounded, onClick: resumeSimulation},
+    } as const;
+    const {label, color, Icon, onClick} = primary[simulationState];
 
     return (
-        <div id='toolbar'>
-            <h1 id='title'>CircuitFlow</h1>
-            <div id='sim-controls'>
-                {simulationState == "stopped" &&
-                <Item>
-                    <Button id="start-button" title={'Run Simulation'} onClick={startSimulation}>
-                        <span className="material-symbols-rounded button_icon" style={{color: '#03C03C'}}>play_arrow</span>
-                    </Button>
-                </Item>}
-                {simulationState == "paused" &&
-                    <Item>
-                        <Button id="resume-button" title={'Resume Simulation'} onClick={resumeSimulation}>
-                            <span className="material-symbols-rounded button_icon" style={{color: '#03C03C'}}>resume</span>
-                        </Button>
-                    </Item>}
-                {simulationState == "running" &&
-                <Item>
-                    <Button id="pause-button" title={'Pause Simulation'} onClick={pauseSimulation}>
-                        <span className="material-symbols-rounded button_icon"
-                              style={{color: '#fb5700', transform: 'scale(1.2)'}}>pause</span>
-                    </Button>
-                </Item>}
-                {simulationState != "stopped" && <Item>
-                    <Button id="stop-button" title={'Stop Simulation'} onClick={stopSimulation}>
-                        <span className="material-symbols-rounded button_icon" style={{color: '#d21010'}}>stop</span>
-                    </Button>
-                </Item>}
-            </div>
-        </div>
-    )
+        // Sits directly on the window frame, as in IntelliJ's Islands theme.
+        <MuiToolbar variant="dense" disableGutters sx={{minHeight: 32, px: 0.5, mb: 1, gap: 0.5}}>
+            <Typography component="h1" variant="h2" sx={{m: 0, mr: 'auto', fontSize: '0.875rem'}}>
+                CircuitFlow
+            </Typography>
 
-    function Item({children}: {children: React.ReactNode}) {
-        return (
-            <div className={'toolbar__item'}>
-                {children}
-            </div>
-        )
-    }
+            <Tooltip title={label}>
+                <IconButton aria-label={label} color={color} onClick={onClick}>
+                    <Icon fontSize="small"/>
+                </IconButton>
+            </Tooltip>
+            <Tooltip title="Stop simulation">
+                {/* The wrapper lets the tooltip work while the button is disabled. */}
+                <Box component="span">
+                    <IconButton aria-label="Stop simulation" color="error" onClick={stopSimulation}
+                                disabled={simulationState === 'stopped'}>
+                        <StopRounded fontSize="small"/>
+                    </IconButton>
+                </Box>
+            </Tooltip>
 
-    function Button({ children, className, ...rest }: ButtonProps) {
-        return (
-            <button className={`toolbar__button ${className ?? ''}`} {...rest}>
-                {children}
-            </button>
-        );
-    }
+            <Divider orientation="vertical" flexItem sx={{mx: 0.5, my: 0.75}}/>
+            <ColorModeSwitch/>
+        </MuiToolbar>
+    );
 }
