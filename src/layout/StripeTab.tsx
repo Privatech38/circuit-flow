@@ -1,11 +1,10 @@
 import {Tooltip} from '@mui/material';
-import {TimelineRounded, TuneRounded, WidgetsOutlined} from '@mui/icons-material';
+import {TuneRounded, WidgetsOutlined} from '@mui/icons-material';
 import type {IDockviewPanelHeaderProps} from 'dockview-react';
 
 const icons = {
     components: WidgetsOutlined,
     properties: TuneRounded,
-    signals: TimelineRounded,
 };
 
 export interface StripeTabParams {

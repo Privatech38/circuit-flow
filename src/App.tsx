@@ -19,6 +19,7 @@ import {PropertiesPanel} from "@/editor/properties/PropertiesPanel.tsx";
 import {useColorMode} from "@/theme/useColorMode.ts";
 import {StripeTab} from "@/layout/StripeTab.tsx";
 import {ToolWindow} from "@/layout/ToolWindow.tsx";
+import {LeftStripeActions} from "@/layout/LeftStripeActions.tsx";
 import {SignalsPanel} from "@/signals/SignalsPanel.tsx";
 
 function App() {
@@ -87,18 +88,16 @@ function App() {
     const bottomGroup = api.addEdgeGroup('bottom', {
       id: 'bottom-group',
       initialSize: 240,
-      collapsedSize: 40,
       minimumSize: 140
     })
 
-    api.addPanel({
+    const signals = api.addPanel({
       id: 'signals',
       component: 'signals',
-      title: 'Signals',
-      tabComponent: 'stripe',
-      params: {icon: 'signals'},
       position: { referenceGroup: bottomGroup.id }
     })
+    // Opened and closed from the left stripe instead (see LeftStripeActions).
+    signals.group.header.hidden = true
   }
 
   return (
@@ -111,6 +110,7 @@ function App() {
                   theme={{...(isDark ? themeDark : themeLight), gap: 8}}
                   components={components}
                   tabComponents={{stripe: StripeTab}}
+                  rightHeaderActionsComponent={LeftStripeActions}
                   // The layout is fixed: dragging a side panel into the editor's group would hide the editor.
                   disableDnd
                   disableFloatingGroups
