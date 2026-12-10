@@ -11,6 +11,9 @@ import {
     subscribeToSimulationState
 } from "@/simulation/SimulationManager.ts";
 
+const buttonSize = {width: 32, height: 32};
+const iconSize = {fontSize: 28};
+
 export default function Toolbar() {
 
     const simulationState = useSyncExternalStore(subscribeToSimulationState, getSimulationState);
@@ -25,22 +28,22 @@ export default function Toolbar() {
 
     return (
         // Sits directly on the window frame, as in IntelliJ's Islands theme.
-        <MuiToolbar variant="dense" disableGutters sx={{minHeight: 32, px: 0.5, mb: 1, gap: 0.5}}>
-            <Typography component="h1" variant="h2" sx={{m: 0, mr: 'auto', fontSize: '0.875rem'}}>
+        <MuiToolbar variant="dense" disableGutters sx={{minHeight: 40, px: 0.5, mb: 1, gap: 0.5}}>
+            <Typography component="h1" variant="h2" sx={{m: 0, mr: 'auto', fontSize: '1rem'}}>
                 CircuitFlow
             </Typography>
 
             <Tooltip title={label}>
-                <IconButton aria-label={label} color={color} onClick={onClick}>
-                    <Icon fontSize="small"/>
+                <IconButton aria-label={label} color={color} onClick={onClick} sx={buttonSize}>
+                    <Icon sx={iconSize}/>
                 </IconButton>
             </Tooltip>
             <Tooltip title="Stop simulation">
                 {/* The wrapper lets the tooltip work while the button is disabled. */}
                 <Box component="span">
-                    <IconButton aria-label="Stop simulation" color="error" onClick={stopSimulation}
+                    <IconButton aria-label="Stop simulation" color="error" onClick={stopSimulation} sx={buttonSize}
                                 disabled={simulationState === 'stopped'}>
-                        <StopRounded fontSize="small"/>
+                        <StopRounded sx={iconSize}/>
                     </IconButton>
                 </Box>
             </Tooltip>

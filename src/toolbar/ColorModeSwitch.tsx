@@ -22,8 +22,8 @@ export function ColorModeSwitch() {
         >
             {options.map(({value, label, Icon}) => (
                 <Tooltip key={value} title={label}>
-                    <ToggleButton value={value} aria-label={label} sx={{border: 0, px: 0.75, py: 0.5}}>
-                        <Icon sx={{fontSize: 16}}/>
+                    <ToggleButton value={value} aria-label={label} sx={{border: 0, width: 32, height: 32}}>
+                        <Icon sx={{fontSize: 20}}/>
                     </ToggleButton>
                 </Tooltip>
             ))}
