@@ -8,6 +8,7 @@ import {EventEmitter} from "eventemitter3";
 import type {CircuitComponent} from "@/components/Component.ts";
 import {clearEdgeStyles, clearNodeOutputStates} from "@/simulation/WireManager.ts";
 import {pauseRecording, recordSignals, resumeRecording, startRecording, stopRecording} from "@/simulation/SignalHistory.ts";
+import {wake as wakeClocks} from "@/simulation/ClockScheduler.ts";
 
 type SimulationState = 'running' | 'paused' | 'stopped';
 
@@ -92,6 +93,7 @@ export function stopSimulation() {
 
 export function pauseSimulation() {
     pauseRecording();
+    wakeClocks();
     setSimulationState('paused');
     applyOnAllNodes((component, node) => {
         if (component.pause)
@@ -101,6 +103,7 @@ export function pauseSimulation() {
 
 export function resumeSimulation() {
     resumeRecording();
+    wakeClocks();
     setSimulationState('running');
     applyOnAllNodes((component, node) => {
         if (component.resume)

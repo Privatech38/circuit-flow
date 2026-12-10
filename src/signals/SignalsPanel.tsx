@@ -5,11 +5,11 @@ import {NorthEastRounded, PushPin, PushPinOutlined, SouthWestRounded} from "@mui
 import {
     getHistoryVersion,
     getPortHistory,
-    getSimulationTime,
     subscribeToHistory,
     type Transition,
 } from "@/simulation/SignalHistory.ts";
 import {getSimulationState, subscribeToSimulationState} from "@/simulation/SimulationManager.ts";
+import {getSimulationTime} from "@/simulation/SimulationClock.ts";
 import {toggleWatched, useWatchedNodes} from "@/signals/watchStore.ts";
 import {Waveform, WAVEFORM_HEIGHT} from "@/signals/Waveform.tsx";
 import {getNodeName} from "@/signals/nodeName.ts";

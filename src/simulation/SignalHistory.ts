@@ -1,12 +1,12 @@
 import {EventEmitter} from "eventemitter3";
 import {getSimulationEdges, getSimulationNodes} from "@/simulation/ReactFlowUtils.ts";
 import {getNodeOutputState, getWireState} from "@/simulation/WireManager.ts";
+import {getSimulationTime, pauseTime, resumeTime, startTime} from "@/simulation/SimulationClock.ts";
 
 /*
  * Keeps the signal history of every port. Only transitions are stored, so a port that
  * is not listed (or has no entry before a given time) was LOW.
- *
- * Time is simulation time: milliseconds since the simulation was started, not counting pauses.
+ * Times are simulation times (see SimulationClock).
  */
 
 export type Transition = { time: number; high: boolean };
@@ -19,10 +19,6 @@ const historyBus = new EventEmitter();
 
 let version = 0;
 let recording = false;
-/** Simulation time accumulated before the last resume. */
-let elapsedBeforeResume = 0;
-/** `performance.now()` at the last start or resume, or undefined while time is frozen. */
-let resumedAt: number | undefined;
 
 function portKey(nodeId: string, handleId: string): string {
     return JSON.stringify([nodeId, handleId]);
@@ -33,27 +29,21 @@ function notify() {
     historyBus.emit('change');
 }
 
-export function getSimulationTime(): number {
-    return elapsedBeforeResume + (resumedAt === undefined ? 0 : performance.now() - resumedAt);
-}
-
 /** Discards the previous run's history and starts a new one. */
 export function startRecording() {
     history.clear();
-    elapsedBeforeResume = 0;
-    resumedAt = performance.now();
+    startTime();
     recording = true;
     notify();
 }
 
 export function pauseRecording() {
-    elapsedBeforeResume = getSimulationTime();
-    resumedAt = undefined;
+    pauseTime();
     notify();
 }
 
 export function resumeRecording() {
-    resumedAt = performance.now();
+    resumeTime();
     notify();
 }
 
@@ -86,10 +76,12 @@ export function recordSignals() {
         }
     }
 
-    const time = getSimulationTime();
+    const now = getSimulationTime();
     let changed = false;
 
     const append = (transitions: Transition[], high: boolean) => {
+        // Never go back in time, even if a late clock edge is replayed after a manual input.
+        const time = Math.max(now, transitions.at(-1)?.time ?? 0);
         // Several changes within one instant (e.g. while paused) collapse into the final one.
         if (transitions.at(-1)?.time === time)
             transitions.pop();
