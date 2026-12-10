@@ -20,3 +20,8 @@ This will create an optimized build of the app in the `dist` directory, which ca
 ## Contributing
 Contributions to Circuit Flow are welcome! If you have an idea for a new feature or have found a bug, please open an issue 
 or submit a pull request.
+
+## Assets
+
+The component SVG assets used in this project are hand-drawn and can are licensed under the Creative Commons Attribution
+4.0 International License. You can find the license details at https://creativecommons.org/licenses/by/4.0/.
