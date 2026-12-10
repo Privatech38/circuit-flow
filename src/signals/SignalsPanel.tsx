@@ -1,7 +1,7 @@
 import {Fragment, type PointerEvent, useEffect, useReducer, useRef, useState, useSyncExternalStore} from "react";
 import {type ReactFlowState, useStore} from "@xyflow/react";
 import {Box, IconButton, MenuItem, Select, Tooltip, Typography} from "@mui/material";
-import {PushPin, PushPinOutlined} from "@mui/icons-material";
+import {NorthEastRounded, PushPin, PushPinOutlined, SouthWestRounded} from "@mui/icons-material";
 import {
     getHistoryVersion,
     getPortHistory,
@@ -23,6 +23,11 @@ const WINDOWS = [
     {label: 'All', value: 0},
 ];
 const LABEL_WIDTH = 180;
+// Incoming and outgoing arrows differ in shape as well as colour.
+const DIRECTIONS = {
+    in: {label: 'Input', color: 'primary', Icon: SouthWestRounded},
+    out: {label: 'Output', color: 'warning', Icon: NorthEastRounded},
+} as const;
 
 function levelAt(transitions: readonly Transition[], time: number): boolean {
     return transitions.findLast((transition) => transition.time <= time)?.high ?? false;
@@ -174,8 +179,8 @@ function NodeSignals({nodeId, watched, from, to, now, width, cursorTime}: NodeSi
         return null;
 
     const ports = [
-        ...inputs.map((handleId) => ({handleId, direction: 'in'})),
-        ...outputs.map((handleId) => ({handleId, direction: 'out'})),
+        ...inputs.map((handleId) => ({handleId, direction: 'in' as const})),
+        ...outputs.map((handleId) => ({handleId, direction: 'out' as const})),
     ];
     const watchLabel = watched ? `Stop watching ${name}` : `Watch ${name}`;
 
@@ -194,17 +199,17 @@ function NodeSignals({nodeId, watched, from, to, now, width, cursorTime}: NodeSi
                 {ports.map(({handleId, direction}) => {
                     const transitions = getPortHistory(nodeId, handleId);
                     const level = levelAt(transitions, cursorTime ?? now) ? 1 : 0;
+                    const {label, color, Icon} = DIRECTIONS[direction];
+                    const portName = handleId.charAt(0).toUpperCase() + handleId.slice(1);
                     return (
                         <Fragment key={`${direction}-${handleId}`}>
                             <Box sx={{display: 'flex', alignItems: 'center', gap: 1, pl: 4.5, pr: 1.5}}>
-                                <Typography variant="body2" noWrap>{handleId}</Typography>
-                                <Typography variant="body2" sx={{color: 'text.secondary', mr: 'auto'}}>
-                                    {direction}
-                                </Typography>
+                                <Icon color={color} titleAccess={label} sx={{fontSize: 14}}/>
+                                <Typography variant="body2" noWrap sx={{mr: 'auto'}}>{portName}</Typography>
                                 <Typography variant="body2" sx={{fontFamily: 'var(--mono)'}}>{level}</Typography>
                             </Box>
                             <svg className="waveform" width="100%" height={WAVEFORM_HEIGHT} role="img"
-                                 aria-label={`${name} ${handleId}: ${level ? 'high' : 'low'}`}>
+                                 aria-label={`${name} ${portName}: ${level ? 'high' : 'low'}`}>
                                 {width > 0 && <Waveform transitions={transitions} from={from} to={to} now={now} width={width}/>}
                             </svg>
                         </Fragment>
