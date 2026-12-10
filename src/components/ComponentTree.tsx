@@ -1,5 +1,6 @@
 import type {ComponentType, SVGProps, ReactElement} from 'react';
 import {useCallback, useRef, useState} from 'react';
+import {createPortal} from 'react-dom';
 import {type Node, useReactFlow, type XYPosition} from '@xyflow/react';
 import {useDraggable} from '@neodrag/react';
 import ClockSVG from '@assets/components/input/Clock.svg?react';
@@ -112,19 +113,29 @@ function ComponentCategory({children, label}: ComponentCategoryProps) {
 
 function ComponentItem({componentID, label, icon: Icon, flip, onDrop}: ComponentItemProps) {
     const draggableRef = useRef<HTMLDivElement>(null!);
-    const [position, setPosition] = useState<XYPosition>({ x: 0, y: 0 });
+    // Pointer position relative to the tile, so the preview stays under the cursor where it was grabbed.
+    const grabOffsetRef = useRef<XYPosition>({x: 0, y: 0});
+    const [preview, setPreview] = useState<(XYPosition & {width: number}) | null>(null);
+
+    const movePreview = (event: PointerEvent) => {
+        setPreview({
+            x: event.clientX - grabOffsetRef.current.x,
+            y: event.clientY - grabOffsetRef.current.y,
+            width: draggableRef.current.offsetWidth,
+        });
+    };
 
     useDraggable(draggableRef, {
-        position: position,
-        onDrag: ({ offsetX, offsetY }) => {
-            // Calculate position relative to the viewport
-            setPosition({
-                x: offsetX,
-                y: offsetY,
-            });
+        // The tile itself stays put: the side panel clips its overflow, so moving it would hide it.
+        transform: () => {},
+        onDragStart: ({ event }) => {
+            const rect = draggableRef.current.getBoundingClientRect();
+            grabOffsetRef.current = {x: event.clientX - rect.left, y: event.clientY - rect.top};
+            movePreview(event);
         },
+        onDrag: ({ event }) => movePreview(event),
         onDragEnd: ({ event }) => {
-            setPosition({ x: 0, y: 0 });
+            setPreview(null);
             onDrop(componentID, {
                 x: event.clientX,
                 y: event.clientY,
@@ -132,20 +143,37 @@ function ComponentItem({componentID, label, icon: Icon, flip, onDrop}: Component
         },
     });
 
-    return (
-        <Box aria-label={label} ref={draggableRef} sx={tileSx}>
+    const content = (
+        <>
             <Box aria-hidden="true" sx={{height: 32, display: 'flex', '& svg': {height: 32}, transform: flip ? 'scaleX(-1)' : 'none'}}>
                 <Icon className="component-shape"/>
             </Box>
             <Typography variant="body2" sx={{color: 'text.secondary', fontSize: '0.6875rem', lineHeight: 1.2, textAlign: 'center'}}>
                 {label}
             </Typography>
-        </Box>
+        </>
+    );
+
+    return (
+        <>
+            <Box aria-label={label} ref={draggableRef} sx={tileSx}>
+                {content}
+            </Box>
+            {preview && createPortal(
+                <Box
+                    aria-hidden="true"
+                    style={{left: preview.x, top: preview.y, width: preview.width}}
+                    sx={previewSx}
+                >
+                    {content}
+                </Box>,
+                document.body,
+            )}
+        </>
     )
 }
 
 const tileSx = {
-    zIndex: 200,
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
@@ -157,6 +185,14 @@ const tileSx = {
     userSelect: 'none',
     '&:hover': {bgcolor: 'action.hover'},
     '&:active': {cursor: 'grabbing'},
+} as const;
+
+const previewSx = {
+    ...tileSx,
+    position: 'fixed',
+    zIndex: 'tooltip',
+    bgcolor: 'action.hover',
+    pointerEvents: 'none',
 } as const;
 
 interface ComponentCategoryProps {
