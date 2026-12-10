@@ -37,10 +37,12 @@ function App() {
   function onReady(event: DockviewReadyEvent) {
     const api: DockviewApi = event.api;
 
-    api.addPanel({
+    const editor = api.addPanel({
       id: 'editor',
       component: 'editor'
     })
+    // There is only ever one editor, so it needs no tab bar.
+    editor.group.header.hidden = true
 
     const leftGroup = api.addEdgeGroup('left', {
       id: 'left-group',
@@ -85,6 +87,9 @@ function App() {
                   theme={{...(isDark ? themeDark : themeLight), gap: 8}}
                   components={components}
                   tabComponents={{stripe: StripeTab}}
+                  // The layout is fixed: dragging a side panel into the editor's group would hide the editor.
+                  disableDnd
+                  disableFloatingGroups
                   onReady={onReady}></DockviewReact>
             </div>
           </div>
