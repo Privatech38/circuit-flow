@@ -11,6 +11,8 @@ export type ClockData = CircuitComponentData & {
 
 type ClockState = {
     intervalID?: number;
+    /** Pending delayed restart after a resume; must be cancelled like the interval. */
+    resumeTimeoutID?: number;
     startTime?: number;
     pausedTime?: number;
 };
@@ -29,6 +31,14 @@ function getClockState(id: string): ClockState {
         clockStates.set(id, state);
     }
     return state;
+}
+
+/** Cancels everything that could still tick this clock. */
+function clearTimers(state: ClockState) {
+    window.clearInterval(state.intervalID);
+    window.clearTimeout(state.resumeTimeoutID);
+    state.intervalID = undefined;
+    state.resumeTimeoutID = undefined;
 }
 
 export const Clock: InputCircuitComponent = {
@@ -57,8 +67,8 @@ export const Clock: InputCircuitComponent = {
 
     remove: (node: Node) => {
         const state = clockStates.get(node.id);
-        if (state?.intervalID) {
-            window.clearInterval(state.intervalID);
+        if (state) {
+            clearTimers(state);
         }
         clockStates.delete(node.id);
     },
@@ -70,10 +80,7 @@ export const Clock: InputCircuitComponent = {
     pause: (node: Node) => {
         const state = getClockState(node.id);
         state.pausedTime = Date.now() - (state.startTime || 0);
-        if (state.intervalID) {
-            window.clearInterval(state.intervalID);
-            state.intervalID = undefined;
-        }
+        clearTimers(state);
     },
 
     resume: (node: Node) => {
@@ -82,9 +89,13 @@ export const Clock: InputCircuitComponent = {
         const data = node.data as ClockData;
         const frequency = data.frequency || 1;
         const interval = 1000 / frequency;
-        const passedTime = clockStates.get(node.id)?.pausedTime || Number.MAX_SAFE_INTEGER;
+        const state = getClockState(node.id);
+        const passedTime = state.pausedTime || Number.MAX_SAFE_INTEGER;
         const startDelay = Math.max(interval - passedTime, 0);
-        window.setTimeout(() => {
+        // Keep the elapsed part of the period, so pausing again before the restart measures correctly.
+        state.startTime = Date.now() - (interval - startDelay);
+        state.resumeTimeoutID = window.setTimeout(() => {
+            state.resumeTimeoutID = undefined;
             Clock.evaluate(node);
             Clock.initialize!(node);
         }, startDelay);
