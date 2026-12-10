@@ -1,6 +1,6 @@
 import 'dockview-react/dist/styles/dockview.css';
+import '@/theme/dockview.css';
 import './App.css'
-import {useSyncExternalStore} from "react";
 import EditorTab from "./editor/EditorTab.tsx";
 import ComponentTree from "./components/ComponentTree.tsx";
 import Toolbar from "@/toolbar/Toolbar.tsx";
@@ -14,64 +14,65 @@ import {
 } from "dockview-react";
 import {ReactFlowProvider} from "@xyflow/react";
 import {PropertiesPanel} from "@/editor/properties/PropertiesPanel.tsx";
-
-const darkSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-function subscribeToColorScheme(callback: () => void): () => void {
-  darkSchemeQuery.addEventListener('change', callback);
-  return () => darkSchemeQuery.removeEventListener('change', callback);
-}
-
-function getIsDarkScheme(): boolean {
-  return darkSchemeQuery.matches;
-}
+import {useColorMode} from "@/theme/useColorMode.ts";
+import {StripeTab} from "@/layout/StripeTab.tsx";
+import {ToolWindow} from "@/layout/ToolWindow.tsx";
 
 function App() {
-  const isDark = useSyncExternalStore(subscribeToColorScheme, getIsDarkScheme);
+  const {mode} = useColorMode();
+  const isDark = mode === 'dark';
 
   const components: Record<string, React.FunctionComponent<IDockviewPanelProps>> = {
     editor: () => {
       return EditorTab();
     },
     componentTree: () => {
-      return ComponentTree();
+      return <ToolWindow title='Components'><ComponentTree/></ToolWindow>;
     },
     componentProperties: () => {
-      return PropertiesPanel();
+      return <ToolWindow title='Properties'><PropertiesPanel/></ToolWindow>;
     },
   }
 
   function onReady(event: DockviewReadyEvent) {
     const api: DockviewApi = event.api;
 
-    api.addPanel({
+    const editor = api.addPanel({
       id: 'editor',
       component: 'editor'
     })
+    // There is only ever one editor, so it needs no tab bar.
+    editor.group.header.hidden = true
 
     const leftGroup = api.addEdgeGroup('left', {
       id: 'left-group',
       initialSize: 323,
+      collapsedSize: 40,
       minimumSize: 180
     })
 
     api.addPanel({
       id: 'component-tree',
       component: 'componentTree',
-      title: 'Component Tree',
+      title: 'Components',
+      tabComponent: 'stripe',
+      params: {icon: 'components'},
       position: { referenceGroup: leftGroup.id }
     })
 
     const rightGroup = api.addEdgeGroup('right', {
         id: 'right-group',
         initialSize: 360,
+        collapsedSize: 40,
         minimumSize: 320
     })
 
     api.addPanel({
       id: 'component-properties',
       component: 'componentProperties',
-      title: 'Component Properties',
+      title: 'Properties',
+      tabComponent: 'stripe',
+      params: {icon: 'properties'},
       position: { referenceGroup: rightGroup.id }
     })
   }
@@ -85,6 +86,10 @@ function App() {
               <DockviewReact
                   theme={{...(isDark ? themeDark : themeLight), gap: 8}}
                   components={components}
+                  tabComponents={{stripe: StripeTab}}
+                  // The layout is fixed: dragging a side panel into the editor's group would hide the editor.
+                  disableDnd
+                  disableFloatingGroups
                   onReady={onReady}></DockviewReact>
             </div>
           </div>

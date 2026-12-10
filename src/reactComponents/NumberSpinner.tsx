@@ -10,12 +10,10 @@ import OpenInFullIcon from '@mui/icons-material/OpenInFull';
 
 export default function NumberSpinner({
                                           id: idProp,
-                                          label,
                                           error,
                                           size = 'medium',
                                           ...other
                                       }: BaseNumberField.Root.Props & {
-    label?: React.ReactNode;
     size?: 'small' | 'medium';
     error?: boolean;
 }) {

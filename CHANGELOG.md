@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Auto, light and dark color modes, remembered between visits
+
+### Changed
+
+- Redesigned the interface with Material UI in the style of IntelliJ's Islands theme
+- Side panels open and collapse from icon stripes
+- Replaced the color picker with a faster one that only accepts valid colors
+
+### Removed
+
+- Unused `material-symbols`, `flexlayout-react` and `mui-color-input` dependencies
+
+### Fixed
+
+- Clock continuing to tick after the simulation was stopped
 
 ## [0.3.0] - 2026-09-21
 

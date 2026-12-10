@@ -18,8 +18,3 @@
     flex: 1 1 auto;
     min-height: 0;
 }
-
-.dv-groupview {
-    border-radius: 16px;
-    overflow: hidden;
-}
