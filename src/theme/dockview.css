@@ -108,6 +108,20 @@
   height: 100%;
 }
 
+/* A button on a stripe that toggles another tool window, styled like the stripe's tabs. */
+.stripe-button.MuiIconButton-root {
+  width: 32px;
+  height: 32px;
+  margin: 0 4px;
+  border-radius: 8px;
+  color: var(--text);
+}
+
+.stripe-button[aria-pressed='true'] {
+  background-color: var(--accent-bg);
+  color: var(--text-h);
+}
+
 /* A collapsed tool window has no highlighted stripe button. */
 .dockview-theme-light .dv-groupview.dv-edge-collapsed .dv-tab.dv-active-tab:not(:hover),
 .dockview-theme-dark .dv-groupview.dv-edge-collapsed .dv-tab.dv-active-tab:not(:hover) {

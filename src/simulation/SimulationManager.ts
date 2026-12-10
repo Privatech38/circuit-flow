@@ -7,6 +7,8 @@ import {componentUpdatedBus} from "@/components";
 import {EventEmitter} from "eventemitter3";
 import type {CircuitComponent} from "@/components/Component.ts";
 import {clearEdgeStyles, clearNodeOutputStates} from "@/simulation/WireManager.ts";
+import {pauseRecording, recordSignals, resumeRecording, startRecording, stopRecording} from "@/simulation/SignalHistory.ts";
+import {wake as wakeClocks} from "@/simulation/ClockScheduler.ts";
 
 type SimulationState = 'running' | 'paused' | 'stopped';
 
@@ -45,6 +47,7 @@ componentUpdatedBus.on('stateChange', () => {
 })
 
 export function startSimulation() {
+    startRecording();
     setSimulationState('running');
     applyOnAllNodes((component, node) => {
         if (component.initialize)
@@ -58,22 +61,26 @@ export function startSimulation() {
 }
 
 export function stepSimulation() {
-    if (EventQueue.size === 0)
-        return;
+    drainEventQueue();
+    // Recorded once everything has settled, so intermediate states don't end up in the history.
+    recordSignals();
+}
 
-    const {node, inputSnapshot, targetHandle} = EventQueue.dequeue()!;
+function drainEventQueue() {
+    while (EventQueue.size > 0) {
+        const {node, inputSnapshot, targetHandle} = EventQueue.dequeue()!;
 
-    if (!node || !node.type)
-        return;
+        if (!node || !node.type)
+            return;
 
-    const evaluator = componentRegistry[node.type as ComponentType];
-    if (evaluator.evaluate)
-        evaluator.evaluate(node, inputSnapshot, targetHandle);
-
-    stepSimulation();
+        const evaluator = componentRegistry[node.type as ComponentType];
+        if (evaluator.evaluate)
+            evaluator.evaluate(node, inputSnapshot, targetHandle);
+    }
 }
 
 export function stopSimulation() {
+    stopRecording();
     applyOnAllNodes((component, node) => {
         if (component.stop)
             component.stop(node);
@@ -85,6 +92,8 @@ export function stopSimulation() {
 }
 
 export function pauseSimulation() {
+    pauseRecording();
+    wakeClocks();
     setSimulationState('paused');
     applyOnAllNodes((component, node) => {
         if (component.pause)
@@ -93,6 +102,8 @@ export function pauseSimulation() {
 }
 
 export function resumeSimulation() {
+    resumeRecording();
+    wakeClocks();
     setSimulationState('running');
     applyOnAllNodes((component, node) => {
         if (component.resume)

@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Auto, light and dark color modes, remembered between visits
+- Signals panel with a timing diagram of the selected components' ports, and watching to keep a component listed
 
 ### Changed
 
@@ -24,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Clock continuing to tick after the simulation was stopped
+- Clocks drifting out of sync with each other, for example in a background tab or after pausing
 - T flip-flop never toggling back, and JK flip-flop not toggling or holding its state
 
 ## [0.3.0] - 2026-09-21
