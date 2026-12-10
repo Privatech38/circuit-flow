@@ -21,7 +21,7 @@ import SRLatchSVG from '@assets/components/latches/SRLatch.svg?react';
 import DFlipFlopSVG from '@assets/components/latches/DFlipFlop.svg?react';
 import JKFlipFlopSVG from '@assets/components/latches/JKFlipFlop.svg?react';
 import TFlipFlopSVG from '@assets/components/latches/TFlipFlop.svg?react';
-import './ComponentTree.css';
+import {Box, Typography} from '@mui/material';
 import {LogicGate} from "./gates";
 import {Output} from "@/components/output";
 import {Input} from "@/components/input";
@@ -60,7 +60,7 @@ export default function ComponentTree() {
     );
 
     return (
-        <div className="component-tree" style={{textAlign: 'left', padding: '10px'}}>
+        <Box sx={{px: 1.5, pb: 1.5, display: 'flex', flexDirection: 'column', gap: 2}}>
             <ComponentCategory label={"Inputs"}>
                 <ComponentItem componentID={Input.CLOCK} label={"Clock"} icon={ClockSVG} onDrop={handleNodeDrop}/>
                 <ComponentItem componentID={Input.HIGH} label={"High"} icon={HighSVG} onDrop={handleNodeDrop}/>
@@ -93,52 +93,71 @@ export default function ComponentTree() {
                 <ComponentItem componentID={Latch.JK_FLIP_FLOP} label={"JK flip-flop"} icon={JKFlipFlopSVG} onDrop={handleNodeDrop}/>
                 <ComponentItem componentID={Latch.T_FLIP_FLOP} label={"T flip-flop"} icon={TFlipFlopSVG} onDrop={handleNodeDrop}/>
             </ComponentCategory>
-        </div>
+        </Box>
     )
-
-    function ComponentCategory({children, label}: ComponentCategoryProps) {
-        return (
-            <div className="component-category" aria-label={label}>
-                <h4 className="component-category__label">{label}</h4>
-                <div className="component-category__content">
-                    {children}
-                </div>
-            </div>
-        )
-    }
-
-    function ComponentItem({componentID, label, icon: Icon, flip, onDrop}: ComponentItemProps) {
-        const draggableRef = useRef<HTMLDivElement>(null!);
-        const [position, setPosition] = useState<XYPosition>({ x: 0, y: 0 });
-
-        useDraggable(draggableRef, {
-            position: position,
-            onDrag: ({ offsetX, offsetY }) => {
-                // Calculate position relative to the viewport
-                setPosition({
-                    x: offsetX,
-                    y: offsetY,
-                });
-            },
-            onDragEnd: ({ event }) => {
-                setPosition({ x: 0, y: 0 });
-                onDrop(componentID, {
-                    x: event.clientX,
-                    y: event.clientY,
-                });
-            },
-        });
-
-        return (
-            <div className="component-item" aria-label={label} ref={draggableRef} style={{ zIndex: 200}}>
-                <div className="component-item__icon" aria-hidden="true" style={flip ? {transform: 'scaleX(-1)'} : undefined}>
-                    <Icon className="component-shape"/>
-                </div>
-                <div className="component-item__label">{label}</div>
-            </div>
-        )
-    }
 }
+
+function ComponentCategory({children, label}: ComponentCategoryProps) {
+    return (
+        <Box component="section" aria-label={label}>
+            <Typography component="h3" variant="body2" sx={{color: 'text.secondary', m: 0, mb: 1, fontWeight: 600}}>
+                {label}
+            </Typography>
+            <Box sx={{display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(68px, 1fr))', gap: 0.75}}>
+                {children}
+            </Box>
+        </Box>
+    )
+}
+
+function ComponentItem({componentID, label, icon: Icon, flip, onDrop}: ComponentItemProps) {
+    const draggableRef = useRef<HTMLDivElement>(null!);
+    const [position, setPosition] = useState<XYPosition>({ x: 0, y: 0 });
+
+    useDraggable(draggableRef, {
+        position: position,
+        onDrag: ({ offsetX, offsetY }) => {
+            // Calculate position relative to the viewport
+            setPosition({
+                x: offsetX,
+                y: offsetY,
+            });
+        },
+        onDragEnd: ({ event }) => {
+            setPosition({ x: 0, y: 0 });
+            onDrop(componentID, {
+                x: event.clientX,
+                y: event.clientY,
+            });
+        },
+    });
+
+    return (
+        <Box aria-label={label} ref={draggableRef} sx={tileSx}>
+            <Box aria-hidden="true" sx={{height: 32, display: 'flex', '& svg': {height: 32}, transform: flip ? 'scaleX(-1)' : 'none'}}>
+                <Icon className="component-shape"/>
+            </Box>
+            <Typography variant="body2" sx={{color: 'text.secondary', fontSize: '0.6875rem', lineHeight: 1.2, textAlign: 'center'}}>
+                {label}
+            </Typography>
+        </Box>
+    )
+}
+
+const tileSx = {
+    zIndex: 200,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: 0.5,
+    py: 1,
+    px: 0.5,
+    borderRadius: 2,
+    cursor: 'grab',
+    userSelect: 'none',
+    '&:hover': {bgcolor: 'action.hover'},
+    '&:active': {cursor: 'grabbing'},
+} as const;
 
 interface ComponentCategoryProps {
     children?: ReactElement<ComponentItemProps> | ReactElement<ComponentItemProps>[];

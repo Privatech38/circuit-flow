@@ -80,6 +80,11 @@ export function createAppTheme(mode: ColorMode): Theme {
                 defaultProps: {arrow: false, enterDelay: 500},
                 styleOverrides: {tooltip: {fontSize: '0.75rem'}},
             },
+            MuiCssBaseline: {
+                // Thin, unobtrusive scrollbars everywhere.
+                styleOverrides: {'*': {scrollbarWidth: 'thin', scrollbarColor: `${p.divider} transparent`}},
+            },
+            MuiOutlinedInput: {styleOverrides: {input: {paddingTop: 6, paddingBottom: 6}}},
             MuiPaper: {styleOverrides: {root: {backgroundImage: 'none'}}},
         },
     });
