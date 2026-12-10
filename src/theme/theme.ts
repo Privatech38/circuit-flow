@@ -1,0 +1,100 @@
+import {createTheme, type Theme} from '@mui/material/styles';
+
+export type ColorMode = 'light' | 'dark';
+
+const fontSans = '"Inter", "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif';
+const fontMono = '"JetBrains Mono", ui-monospace, Consolas, monospace';
+
+/** IntelliJ New UI inspired palettes. */
+const palettes = {
+    light: {
+        primary: '#3574f0',
+        background: '#f7f8fa',
+        paper: '#ffffff',
+        divider: '#ebecf0',
+        text: '#1e1f22',
+        textSecondary: '#6c707e',
+        hover: 'rgba(0, 0, 0, 0.06)',
+        shadow: 'rgba(0, 0, 0, 0.12) 0 4px 12px',
+        componentFill: '#ffffff',
+        componentStroke: '#555555',
+    },
+    dark: {
+        primary: '#548af7',
+        background: '#1e1f22',
+        paper: '#2b2d30',
+        divider: '#393b40',
+        text: '#dfe1e5',
+        textSecondary: '#9da0a8',
+        hover: 'rgba(255, 255, 255, 0.08)',
+        shadow: 'rgba(0, 0, 0, 0.5) 0 4px 12px',
+        componentFill: '#2b2d30',
+        componentStroke: '#9da0a8',
+    },
+} as const;
+
+export function createAppTheme(mode: ColorMode): Theme {
+    const p = palettes[mode];
+    return createTheme({
+        palette: {
+            mode,
+            primary: {main: p.primary},
+            background: {default: p.background, paper: p.paper},
+            divider: p.divider,
+            text: {primary: p.text, secondary: p.textSecondary},
+            action: {hover: p.hover},
+        },
+        shape: {borderRadius: 4},
+        typography: {
+            fontFamily: fontSans,
+            fontSize: 13,
+            h1: {fontSize: '1.25rem', fontWeight: 600},
+            h2: {fontSize: '1.125rem', fontWeight: 600},
+            h3: {fontSize: '1rem', fontWeight: 600},
+            body1: {fontSize: '0.8125rem'},
+            body2: {fontSize: '0.75rem'},
+            button: {textTransform: 'none', fontWeight: 500},
+        },
+        components: {
+            MuiButtonBase: {defaultProps: {disableRipple: true}},
+            MuiButton: {
+                defaultProps: {size: 'small', disableElevation: true},
+                styleOverrides: {root: {minWidth: 0}},
+            },
+            MuiIconButton: {defaultProps: {size: 'small'}},
+            MuiTextField: {defaultProps: {size: 'small', variant: 'outlined'}},
+            MuiFormControl: {defaultProps: {size: 'small'}},
+            MuiSelect: {defaultProps: {size: 'small'}},
+            MuiToggleButton: {defaultProps: {size: 'small'}},
+            MuiToggleButtonGroup: {defaultProps: {size: 'small'}},
+            MuiTooltip: {
+                defaultProps: {arrow: false, enterDelay: 500},
+                styleOverrides: {tooltip: {fontSize: '0.75rem'}},
+            },
+            MuiPaper: {styleOverrides: {root: {backgroundImage: 'none'}}},
+        },
+    });
+}
+
+/** CSS variables mirrored from the theme so plain CSS and SVG keep working. */
+export function themeCssVariables(mode: ColorMode, theme: Theme): Record<string, string> {
+    const p = palettes[mode];
+    const accent = theme.palette.primary.main;
+    return {
+        '--text': p.textSecondary,
+        '--text-h': p.text,
+        '--bg': p.background,
+        '--hover-bg': p.hover,
+        '--border': p.divider,
+        '--code-bg': p.paper,
+        '--accent': accent,
+        '--accent-bg': mode === 'dark' ? 'rgba(84, 138, 247, 0.15)' : 'rgba(53, 116, 240, 0.1)',
+        '--accent-border': mode === 'dark' ? 'rgba(84, 138, 247, 0.5)' : 'rgba(53, 116, 240, 0.5)',
+        '--shadow': p.shadow,
+        '--component-fill': p.componentFill,
+        '--component-stroke': p.componentStroke,
+        '--sans': fontSans,
+        '--heading': fontSans,
+        '--mono': fontMono,
+    };
+}

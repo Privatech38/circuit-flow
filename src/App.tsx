@@ -1,6 +1,5 @@
 import 'dockview-react/dist/styles/dockview.css';
 import './App.css'
-import {useSyncExternalStore} from "react";
 import EditorTab from "./editor/EditorTab.tsx";
 import ComponentTree from "./components/ComponentTree.tsx";
 import Toolbar from "@/toolbar/Toolbar.tsx";
@@ -14,20 +13,11 @@ import {
 } from "dockview-react";
 import {ReactFlowProvider} from "@xyflow/react";
 import {PropertiesPanel} from "@/editor/properties/PropertiesPanel.tsx";
-
-const darkSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-function subscribeToColorScheme(callback: () => void): () => void {
-  darkSchemeQuery.addEventListener('change', callback);
-  return () => darkSchemeQuery.removeEventListener('change', callback);
-}
-
-function getIsDarkScheme(): boolean {
-  return darkSchemeQuery.matches;
-}
+import {useColorMode} from "@/theme/useColorMode.ts";
 
 function App() {
-  const isDark = useSyncExternalStore(subscribeToColorScheme, getIsDarkScheme);
+  const {mode} = useColorMode();
+  const isDark = mode === 'dark';
 
   const components: Record<string, React.FunctionComponent<IDockviewPanelProps>> = {
     editor: () => {
