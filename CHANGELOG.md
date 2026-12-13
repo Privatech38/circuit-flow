@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Examples menu in the toolbar with ready-made circuits (gates, adder, latch, flip-flop, counter)
 - Projects are remembered on this device and restored on the next visit
 - Save and open projects as files from the toolbar
 - Clear all button that first keeps the circuit in the recent projects

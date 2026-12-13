@@ -5,7 +5,7 @@ import {
     PauseRounded,
     PlayArrowRounded,
     StopRounded,
-    FileDownload, FolderRounded,
+    FileDownload, FolderRounded, SchoolRounded,
 } from '@mui/icons-material';
 import {ProjectName} from './ProjectName.tsx';
 import {ColorModeSwitch} from './ColorModeSwitch.tsx';
@@ -21,6 +21,7 @@ import {requestLoadProject} from "@/simulation/GraphController.ts";
 import {downloadProject, readProjectFile} from "@/persistence/files.ts";
 import {toProject, type Project} from "@/persistence/project.ts";
 import {addRecent, clearRecents, readRecent, useRecents} from "@/persistence/recents.ts";
+import {examples} from "@/examples/examples.ts";
 
 const buttonSize = {width: 32, height: 32};
 const iconSize = {fontSize: 28};
@@ -33,6 +34,14 @@ export default function Toolbar() {
 
     const recents = useRecents();
     const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+    const [examplesAnchor, setExamplesAnchor] = useState<HTMLElement | null>(null);
+
+    // Loading an example replaces the circuit, so a non-empty one is kept in the recents first.
+    const openExample = async (project: Project) => {
+        const current = toProject(toObject());
+        if (current.nodes.length > 0 || current.edges.length > 0) addRecent(current);
+        await openProject(() => structuredClone(project));
+    };
 
     const openProject = async (read: () => Promise<Project> | Project) => {
         try {
@@ -122,6 +131,25 @@ export default function Toolbar() {
                     setMenuAnchor(null);
                     clearRecents();
                 }}>Clear recent</MenuItem>}
+            </Menu>
+            <Tooltip title="Examples">
+                <IconButton aria-label="Examples" aria-haspopup="menu"
+                            onClick={(e) => setExamplesAnchor(e.currentTarget)} sx={buttonSize}>
+                    <SchoolRounded sx={iconSize}/>
+                </IconButton>
+            </Tooltip>
+            <Menu anchorEl={examplesAnchor} open={examplesAnchor !== null} onClose={() => setExamplesAnchor(null)}>
+                {examples.map((example) => (
+                    <MenuItem key={example.id} onClick={() => {
+                        setExamplesAnchor(null);
+                        void openExample(example.project);
+                    }}>
+                        <ListItemText secondary={example.description}
+                                      slotProps={{secondary: {sx: {whiteSpace: 'normal', maxWidth: 320}}}}>
+                            {example.name}
+                        </ListItemText>
+                    </MenuItem>
+                ))}
             </Menu>
             <Divider orientation="vertical" flexItem sx={{mx: 0.5, my: 0.75}}/>
 
