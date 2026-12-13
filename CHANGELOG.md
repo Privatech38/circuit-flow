@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Projects are remembered on this device and restored on the next visit
 - Save and open projects as files from the toolbar
+- Recent projects (last 5) in the Open menu, kept in this browser
 - Editable project name in the toolbar, kept in saved projects and used as the file name
 - Auto, light and dark color modes, remembered between visits
 - Signals panel with a timing diagram of the selected components' ports, and watching to keep a component listed

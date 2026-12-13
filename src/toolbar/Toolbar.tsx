@@ -1,6 +1,6 @@
 import {useRef, useState, useSyncExternalStore} from "react";
 import {useReactFlow} from "@xyflow/react";
-import {Alert, Box, Divider, Snackbar, IconButton, Toolbar as MuiToolbar, Tooltip, Typography} from '@mui/material';
+import {Alert, Box, Divider, ListItemText, Menu, MenuItem, Snackbar, IconButton, Toolbar as MuiToolbar, Tooltip, Typography} from '@mui/material';
 import {
     PauseRounded,
     PlayArrowRounded,
@@ -19,7 +19,8 @@ import {
 } from "@/simulation/SimulationManager.ts";
 import {requestLoadProject} from "@/simulation/GraphController.ts";
 import {downloadProject, readProjectFile} from "@/persistence/files.ts";
-import {toProject} from "@/persistence/project.ts";
+import {toProject, type Project} from "@/persistence/project.ts";
+import {addRecent, clearRecents, readRecent, useRecents} from "@/persistence/recents.ts";
 
 const buttonSize = {width: 32, height: 32};
 const iconSize = {fontSize: 28};
@@ -30,10 +31,14 @@ export default function Toolbar() {
     const fileInput = useRef<HTMLInputElement>(null);
     const [error, setError] = useState<string | null>(null);
 
-    const openFile = async (file: File | undefined) => {
-        if (!file) return;
+    const recents = useRecents();
+    const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+
+    const openProject = async (read: () => Promise<Project> | Project) => {
         try {
-            await requestLoadProject(await readProjectFile(file));
+            const project = await read();
+            await requestLoadProject(project);
+            addRecent(project);
         } catch (e) {
             setError(e instanceof Error ? e.message : 'The project could not be opened.');
         }
@@ -75,21 +80,49 @@ export default function Toolbar() {
             <Divider orientation="vertical" flexItem sx={{mx: 0.5, my: 0.75}}/>
 
             <Tooltip title="Open project">
-                <IconButton aria-label="Open project" onClick={() => fileInput.current?.click()} sx={buttonSize}>
+                <IconButton aria-label="Open project" aria-haspopup="menu" onClick={(e) => setMenuAnchor(e.currentTarget)}
+                            sx={buttonSize}>
                     <FolderRounded sx={iconSize}/>
                 </IconButton>
             </Tooltip>
             <Tooltip title="Save project">
-                <IconButton aria-label="Save project" onClick={() => downloadProject(toProject(toObject()))}
+                <IconButton aria-label="Save project" onClick={() => {
+                                const project = toProject(toObject());
+                                downloadProject(project);
+                                addRecent(project);
+                            }}
                             sx={buttonSize}>
                     <FileDownload sx={iconSize}/>
                 </IconButton>
             </Tooltip>
             <input ref={fileInput} type="file" accept=".json,application/json" hidden
                    onChange={(e) => {
-                       void openFile(e.target.files?.[0]);
+                       const file = e.target.files?.[0];
+                       if (file) void openProject(() => readProjectFile(file));
                        e.target.value = ''; // so picking the same file again still fires
                    }}/>
+            <Menu anchorEl={menuAnchor} open={menuAnchor !== null} onClose={() => setMenuAnchor(null)}>
+                <MenuItem onClick={() => {
+                    setMenuAnchor(null);
+                    fileInput.current?.click();
+                }}>Open file…</MenuItem>
+                {recents.length > 0 && <Divider/>}
+                {recents.map((recent) => (
+                    <MenuItem key={recent.name} onClick={() => {
+                        setMenuAnchor(null);
+                        void openProject(() => readRecent(recent));
+                    }}>
+                        <ListItemText secondary={new Date(recent.savedAt).toLocaleString()}>
+                            {recent.name}
+                        </ListItemText>
+                    </MenuItem>
+                ))}
+                {recents.length > 0 && <Divider/>}
+                {recents.length > 0 && <MenuItem onClick={() => {
+                    setMenuAnchor(null);
+                    clearRecents();
+                }}>Clear recent</MenuItem>}
+            </Menu>
             <Divider orientation="vertical" flexItem sx={{mx: 0.5, my: 0.75}}/>
 
             <ColorModeSwitch/>
