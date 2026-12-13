@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Projects are remembered on this device and restored on the next visit
+- Save and open projects as files from the toolbar
 - Auto, light and dark color modes, remembered between visits
 - Signals panel with a timing diagram of the selected components' ports, and watching to keep a component listed
 

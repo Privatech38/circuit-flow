@@ -1,5 +1,6 @@
 import {EventEmitter} from "eventemitter3";
 import type {Connection, Edge, Node, XYPosition} from "@xyflow/react";
+import type {Project} from "@/persistence/project.ts";
 
 /*
  * Nodes/edges live in EditorTab's local React state, so there is no module-level
@@ -37,4 +38,8 @@ export function requestMoveNode(params: MoveNodeParams): Promise<Node> {
 
 export function requestRemoveNode(nodeId: string): Promise<boolean> {
     return request("removeNode", nodeId);
+}
+
+export function requestLoadProject(project: Project): Promise<void> {
+    return request("loadProject", project);
 }

@@ -1,4 +1,4 @@
-import {useState, useCallback, useEffect} from 'react'
+import {useState, useCallback, useEffect, useRef} from 'react'
 import {
     ReactFlow,
     applyNodeChanges,
@@ -30,6 +30,12 @@ import {
     type AddNodeParams,
     type MoveNodeParams,
 } from "@/simulation/GraphController.ts";
+import {loadAutosave, writeAutosave} from "@/persistence/autosave.ts";
+import {toProject, type Project} from "@/persistence/project.ts";
+import {stopSimulation} from "@/simulation/SimulationManager.ts";
+
+// Read once: the project remembered on this device, falling back to the demo circuit.
+const savedProject = loadAutosave();
 
 const nodeTypes = {
     ...logicGateTypes,
@@ -62,8 +68,8 @@ const initialEdges: Edge[] = [
 
 function EditorTab() {
     const {mode} = useColorMode();
-    const [nodes, setNodes] = useState(initialNodes);
-    const [edges, setEdges] = useState(initialEdges);
+    const [nodes, setNodes] = useState(savedProject?.nodes ?? initialNodes);
+    const [edges, setEdges] = useState(savedProject?.edges ?? initialEdges);
 
     // Keep the simulation's view of the graph in sync with the latest committed render.
     // React Flow's own store only picks up controlled nodes/edges props in a useEffect,
@@ -71,7 +77,19 @@ function EditorTab() {
     syncSimulationNodes(nodes);
     syncSimulationEdges(edges);
 
-    const {addEdges, getNode, setNodes: setFlowNodes, deleteElements} = useReactFlow();
+    const {addEdges, getNode, setNodes: setFlowNodes, deleteElements, toObject, setViewport} = useReactFlow();
+
+    // Remember the project on this device, shortly after the last change.
+    // Viewport-only changes (pan/zoom) are saved from onMoveEnd below.
+    const saveTimer = useRef<number | undefined>(undefined);
+    const scheduleAutosave = useCallback(() => {
+        window.clearTimeout(saveTimer.current);
+        saveTimer.current = window.setTimeout(() => writeAutosave(toProject(toObject())), 500);
+    }, [toObject]);
+    useEffect(() => {
+        scheduleAutosave();
+        return () => window.clearTimeout(saveTimer.current);
+    }, [nodes, edges, scheduleAutosave]);
 
     const onNodesChange = useCallback(
         (changes: NodeChange<Node>[]) => {
@@ -232,6 +250,24 @@ function EditorTab() {
             deleteElements({nodes: [{id: nodeId}]}).then(() => resolve(true), reject);
         };
 
+        const onLoadProject = (project: Project, resolve: () => void) => {
+            // Stop first so clocks and other running components clean up against the old graph.
+            stopSimulation();
+            getSimulationNodes().forEach((node) => {
+                const component = node.type && node.type in componentRegistry
+                    ? componentRegistry[node.type as ComponentType] : undefined;
+                component?.remove?.(node);
+            });
+            syncSimulationNodes(project.nodes);
+            syncSimulationEdges(project.edges);
+            setNodes(project.nodes);
+            setEdges(project.edges);
+            if (project.viewport)
+                void setViewport(project.viewport);
+            resolve();
+        };
+
+        graphCommandBus.on('loadProject', onLoadProject);
         graphCommandBus.on('addConnection', onAddConnection);
         graphCommandBus.on('removeConnection', onRemoveConnection);
         graphCommandBus.on('addNode', onAddNode);
@@ -239,13 +275,14 @@ function EditorTab() {
         graphCommandBus.on('removeNode', onRemoveNode);
 
         return () => {
+            graphCommandBus.off('loadProject', onLoadProject);
             graphCommandBus.off('addConnection', onAddConnection);
             graphCommandBus.off('removeConnection', onRemoveConnection);
             graphCommandBus.off('addNode', onAddNode);
             graphCommandBus.off('moveNode', onMoveNode);
             graphCommandBus.off('removeNode', onRemoveNode);
         };
-    }, [addEdges, deleteElements, setFlowNodes, setNodes]);
+    }, [addEdges, deleteElements, setFlowNodes, setNodes, setViewport]);
 
     return (
         <div style={{width: '100%', height: '100%'}}>
@@ -259,7 +296,9 @@ function EditorTab() {
                 onEdgesChange={onEdgesChange}
                 onConnect={onConnect}
                 colorMode={mode}
-                fitView
+                fitView={!savedProject?.viewport}
+                defaultViewport={savedProject?.viewport}
+                onMoveEnd={scheduleAutosave}
                 defaultEdgeOptions={defaultEdgeOptions}
                 connectionLineType={ConnectionLineType.SmoothStep}
             >
