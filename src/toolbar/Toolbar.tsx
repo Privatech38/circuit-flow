@@ -1,6 +1,13 @@
-import {useSyncExternalStore} from "react";
-import {Box, Divider, IconButton, Toolbar as MuiToolbar, Tooltip, Typography} from '@mui/material';
-import {PauseRounded, PlayArrowRounded, StopRounded} from '@mui/icons-material';
+import {useRef, useState, useSyncExternalStore} from "react";
+import {useReactFlow} from "@xyflow/react";
+import {Alert, Box, Divider, ListItemText, Menu, MenuItem, Snackbar, IconButton, Toolbar as MuiToolbar, Tooltip, Typography} from '@mui/material';
+import {
+    PauseRounded,
+    PlayArrowRounded,
+    StopRounded,
+    FileDownload, FolderRounded,
+} from '@mui/icons-material';
+import {ProjectName} from './ProjectName.tsx';
 import {ColorModeSwitch} from './ColorModeSwitch.tsx';
 import {
     getSimulationState,
@@ -10,11 +17,32 @@ import {
     stopSimulation,
     subscribeToSimulationState
 } from "@/simulation/SimulationManager.ts";
+import {requestLoadProject} from "@/simulation/GraphController.ts";
+import {downloadProject, readProjectFile} from "@/persistence/files.ts";
+import {toProject, type Project} from "@/persistence/project.ts";
+import {addRecent, clearRecents, readRecent, useRecents} from "@/persistence/recents.ts";
 
 const buttonSize = {width: 32, height: 32};
 const iconSize = {fontSize: 28};
 
 export default function Toolbar() {
+
+    const {toObject} = useReactFlow();
+    const fileInput = useRef<HTMLInputElement>(null);
+    const [error, setError] = useState<string | null>(null);
+
+    const recents = useRecents();
+    const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+
+    const openProject = async (read: () => Promise<Project> | Project) => {
+        try {
+            const project = await read();
+            await requestLoadProject(project);
+            addRecent(project);
+        } catch (e) {
+            setError(e instanceof Error ? e.message : 'The project could not be opened.');
+        }
+    };
 
     const simulationState = useSyncExternalStore(subscribeToSimulationState, getSimulationState);
 
@@ -29,9 +57,10 @@ export default function Toolbar() {
     return (
         // Sits directly on the window frame, as in IntelliJ's Islands theme.
         <MuiToolbar variant="dense" disableGutters sx={{minHeight: 40, px: 0.5, mb: 1, gap: 0.5}}>
-            <Typography component="h1" variant="h2" sx={{m: 0, mr: 'auto', fontSize: '1rem'}}>
+            <Typography component="h1" variant="h2" sx={{m: 0, fontSize: '1rem'}}>
                 CircuitFlow
             </Typography>
+            <Box sx={{mr: 'auto', ml: 1}}><ProjectName/></Box>
 
             <Tooltip title={label}>
                 <IconButton aria-label={label} color={color} onClick={onClick} sx={buttonSize}>
@@ -49,7 +78,57 @@ export default function Toolbar() {
             </Tooltip>
 
             <Divider orientation="vertical" flexItem sx={{mx: 0.5, my: 0.75}}/>
+
+            <Tooltip title="Open project">
+                <IconButton aria-label="Open project" aria-haspopup="menu" onClick={(e) => setMenuAnchor(e.currentTarget)}
+                            sx={buttonSize}>
+                    <FolderRounded sx={iconSize}/>
+                </IconButton>
+            </Tooltip>
+            <Tooltip title="Save project">
+                <IconButton aria-label="Save project" onClick={() => {
+                                const project = toProject(toObject());
+                                downloadProject(project);
+                                addRecent(project);
+                            }}
+                            sx={buttonSize}>
+                    <FileDownload sx={iconSize}/>
+                </IconButton>
+            </Tooltip>
+            <input ref={fileInput} type="file" accept=".json,application/json" hidden
+                   onChange={(e) => {
+                       const file = e.target.files?.[0];
+                       if (file) void openProject(() => readProjectFile(file));
+                       e.target.value = ''; // so picking the same file again still fires
+                   }}/>
+            <Menu anchorEl={menuAnchor} open={menuAnchor !== null} onClose={() => setMenuAnchor(null)}>
+                <MenuItem onClick={() => {
+                    setMenuAnchor(null);
+                    fileInput.current?.click();
+                }}>Open file…</MenuItem>
+                {recents.length > 0 && <Divider/>}
+                {recents.map((recent) => (
+                    <MenuItem key={recent.name} onClick={() => {
+                        setMenuAnchor(null);
+                        void openProject(() => readRecent(recent));
+                    }}>
+                        <ListItemText secondary={new Date(recent.savedAt).toLocaleString()}>
+                            {recent.name}
+                        </ListItemText>
+                    </MenuItem>
+                ))}
+                {recents.length > 0 && <Divider/>}
+                {recents.length > 0 && <MenuItem onClick={() => {
+                    setMenuAnchor(null);
+                    clearRecents();
+                }}>Clear recent</MenuItem>}
+            </Menu>
+            <Divider orientation="vertical" flexItem sx={{mx: 0.5, my: 0.75}}/>
+
             <ColorModeSwitch/>
+            <Snackbar open={error !== null} autoHideDuration={6000} onClose={() => setError(null)}>
+                <Alert severity="error" onClose={() => setError(null)}>{error}</Alert>
+            </Snackbar>
         </MuiToolbar>
     );
 }
