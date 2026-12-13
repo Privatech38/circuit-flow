@@ -32,10 +32,12 @@ import {
 } from "@/simulation/GraphController.ts";
 import {loadAutosave, writeAutosave} from "@/persistence/autosave.ts";
 import {toProject, type Project} from "@/persistence/project.ts";
+import {setProjectName, useProjectName} from "@/persistence/projectName.ts";
 import {stopSimulation} from "@/simulation/SimulationManager.ts";
 
 // Read once: the project remembered on this device, falling back to the demo circuit.
 const savedProject = loadAutosave();
+setProjectName(savedProject?.name);
 
 const nodeTypes = {
     ...logicGateTypes,
@@ -81,6 +83,7 @@ function EditorTab() {
 
     // Remember the project on this device, shortly after the last change.
     // Viewport-only changes (pan/zoom) are saved from onMoveEnd below.
+    const projectName = useProjectName();
     const saveTimer = useRef<number | undefined>(undefined);
     const scheduleAutosave = useCallback(() => {
         window.clearTimeout(saveTimer.current);
@@ -89,7 +92,7 @@ function EditorTab() {
     useEffect(() => {
         scheduleAutosave();
         return () => window.clearTimeout(saveTimer.current);
-    }, [nodes, edges, scheduleAutosave]);
+    }, [nodes, edges, projectName, scheduleAutosave]);
 
     const onNodesChange = useCallback(
         (changes: NodeChange<Node>[]) => {
@@ -258,6 +261,7 @@ function EditorTab() {
                     ? componentRegistry[node.type as ComponentType] : undefined;
                 component?.remove?.(node);
             });
+            setProjectName(project.name);
             syncSimulationNodes(project.nodes);
             syncSimulationEdges(project.edges);
             setNodes(project.nodes);

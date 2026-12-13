@@ -1,6 +1,6 @@
 import {parseProject, serializeProject, type Project} from "@/persistence/project.ts";
 
-export function downloadProject(project: Project, fileName = 'circuit.circuitflow.json') {
+export function downloadProject(project: Project, fileName = `${(project.name ?? 'circuit').replace(/[\\/:*?"<>|]+/g, '_')}.circuitflow.json`) {
     const url = URL.createObjectURL(new Blob([serializeProject(project)], {type: 'application/json'}));
     const link = document.createElement('a');
     link.href = url;

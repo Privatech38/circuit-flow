@@ -1,5 +1,6 @@
 import type {Edge, Node, Viewport} from "@xyflow/react";
 import {componentRegistry} from "@/components/ComponentRegistry.ts";
+import {getProjectName} from "@/persistence/projectName.ts";
 
 /*
  * A saved project is React Flow's own `toObject()` snapshot ({nodes, edges, viewport}),
@@ -9,6 +10,7 @@ export const PROJECT_FORMAT = 'circuit-flow';
 export const PROJECT_VERSION = 1;
 
 export interface Project {
+    name?: string;
     nodes: Node[];
     edges: Edge[];
     viewport?: Viewport;
@@ -22,6 +24,7 @@ interface ProjectFile extends Project {
 /** Drops transient UI state (selection, dragging, measured size) that should not be persisted. */
 export function toProject(snapshot: { nodes: Node[]; edges: Edge[]; viewport: Viewport }): Project {
     return {
+        name: getProjectName(),
         nodes: snapshot.nodes.map((node) => {
             const copy = {...node};
             delete copy.selected;
@@ -83,5 +86,6 @@ export function parseProject(text: string): Project {
     const viewport = isRecord(raw.viewport) && Number.isFinite(raw.viewport.x)
         && Number.isFinite(raw.viewport.y) && Number.isFinite(raw.viewport.zoom)
         ? raw.viewport as unknown as Viewport : undefined;
-    return {nodes: raw.nodes as Node[], edges: raw.edges as Edge[], viewport};
+    const name = typeof raw.name === 'string' ? raw.name : undefined;
+    return {name, nodes: raw.nodes as Node[], edges: raw.edges as Edge[], viewport};
 }

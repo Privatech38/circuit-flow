@@ -7,6 +7,7 @@ import {
     StopRounded,
     FileDownload, FolderRounded,
 } from '@mui/icons-material';
+import {ProjectName} from './ProjectName.tsx';
 import {ColorModeSwitch} from './ColorModeSwitch.tsx';
 import {
     getSimulationState,
@@ -51,9 +52,10 @@ export default function Toolbar() {
     return (
         // Sits directly on the window frame, as in IntelliJ's Islands theme.
         <MuiToolbar variant="dense" disableGutters sx={{minHeight: 40, px: 0.5, mb: 1, gap: 0.5}}>
-            <Typography component="h1" variant="h2" sx={{m: 0, mr: 'auto', fontSize: '1rem'}}>
+            <Typography component="h1" variant="h2" sx={{m: 0, fontSize: '1rem'}}>
                 CircuitFlow
             </Typography>
+            <Box sx={{mr: 'auto', ml: 1}}><ProjectName/></Box>
 
             <Tooltip title={label}>
                 <IconButton aria-label={label} color={color} onClick={onClick} sx={buttonSize}>
