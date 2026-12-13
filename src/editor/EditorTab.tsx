@@ -7,7 +7,7 @@ import {
     type EdgeChange,
     type Connection,
     type Edge,
-    type Node, Controls, MiniMap, Background, BackgroundVariant, type DefaultEdgeOptions, ConnectionLineType,
+    type Node, Controls, ControlButton, MiniMap, Background, BackgroundVariant, type DefaultEdgeOptions, ConnectionLineType,
     useReactFlow
 } from '@xyflow/react';
 import {getEdgeId} from '@xyflow/system';
@@ -24,6 +24,7 @@ import {PoweredEdge} from "@/editor/PoweredEdge.tsx";
 import {enqueueTriggeredNode} from "@/simulation/EventQueue.ts";
 import {getSimulationState, stepSimulation} from "@/simulation/SimulationManager.ts";
 import {latchTypes} from "@/components/latches";
+import {DeleteRounded} from "@mui/icons-material";
 import {useColorMode} from "@/theme/useColorMode.ts";
 import {
     graphCommandBus,
@@ -31,6 +32,7 @@ import {
     type MoveNodeParams,
 } from "@/simulation/GraphController.ts";
 import {loadAutosave, writeAutosave} from "@/persistence/autosave.ts";
+import {clearProject} from "@/persistence/clear.ts";
 import {toProject, type Project} from "@/persistence/project.ts";
 import {setProjectName, useProjectName} from "@/persistence/projectName.ts";
 import {stopSimulation} from "@/simulation/SimulationManager.ts";
@@ -306,7 +308,12 @@ function EditorTab() {
                 defaultEdgeOptions={defaultEdgeOptions}
                 connectionLineType={ConnectionLineType.SmoothStep}
             >
-                <Controls/>
+                <Controls>
+                    <ControlButton title="Clear all (kept in recent projects)" aria-label="Clear all"
+                                   onClick={() => void clearProject(toObject())}>
+                        <DeleteRounded color="error"/>
+                    </ControlButton>
+                </Controls>
                 <MiniMap/>
                 <Background variant={BackgroundVariant.Dots} gap={12} size={1}/>
             </ReactFlow>
