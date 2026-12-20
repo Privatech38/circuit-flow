@@ -68,6 +68,17 @@ export function createMcpServer(bridge: BridgeServer): McpServer {
         (params) => callTool(bridge, "signals.get", params),
     );
     server.registerTool(
+        "setInput",
+        {
+            description: "Set a user-controlled input: a switch (on/off, stays set) or a button (true = pressed, false = released; it stays pressed until you release it). Only works on 'switch' and 'button' nodes. Current states are in getCircuitSnapshot's inputStates.",
+            inputSchema: {
+                nodeId: z.string(),
+                value: z.boolean().describe("true = on/pressed (output HIGH), false = off/released"),
+            },
+        },
+        (params) => callTool(bridge, "input.set", params),
+    );
+    server.registerTool(
         "addNode",
         {
             description: "Add a new component node to the circuit canvas.",

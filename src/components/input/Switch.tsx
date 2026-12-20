@@ -6,7 +6,7 @@ import {
     type NodeProps,
     useReactFlow
 } from '@xyflow/react';
-import type {ChangeEvent} from 'react';
+import {useSyncExternalStore, type ChangeEvent} from 'react';
 import MuiSwitch from '@mui/material/Switch';
 import ButtonSVG from '@assets/components/input/Button.svg?react';
 import type {CircuitComponentData, InputCircuitComponent} from "@/components/Component.tsx";
@@ -14,7 +14,23 @@ import {setHandleOutputUpdate} from "@/simulation/WireManager.ts";
 import {componentUpdatedBus} from "@/components";
 import {EventQueue} from "@/simulation/EventQueue.ts";
 
-const states = new Map<Node, boolean>
+const states = new Map<string, boolean>();
+
+/** Sets the switch state and queues the node, so the change propagates through the wires. */
+export function setSwitchState(node: Node, value: boolean) {
+    states.set(node.id, value);
+    EventQueue.enqueue({node: node, inputSnapshot: new Set(), targetHandle: ""});
+    componentUpdatedBus.emit('stateChange');
+}
+
+function subscribeToStateChange(callback: () => void) {
+    componentUpdatedBus.on('stateChange', callback);
+    return () => componentUpdatedBus.off('stateChange', callback);
+}
+
+export function getSwitchState(nodeId: string): boolean {
+    return states.get(nodeId) ?? false;
+}
 
 export const Switch: InputCircuitComponent = {
     handles: () => handleList([], ["out"]),
@@ -25,12 +41,15 @@ export const Switch: InputCircuitComponent = {
     },
 
     evaluate: (node: Node) => {
-        setHandleOutputUpdate(node, "out", states.has(node) && states.get(node)!);
+        setHandleOutputUpdate(node, "out", states.get(node.id) ?? false);
     },
 
     component: (props: NodeProps<Node<CircuitComponentData>>) => {
         // eslint-disable-next-line react-hooks/rules-of-hooks
         const {getNode} = useReactFlow();
+        // Follows the stored state, so the toggle also moves when it is set from outside the UI (MCP).
+        // eslint-disable-next-line react-hooks/rules-of-hooks
+        const checked = useSyncExternalStore(subscribeToStateChange, () => getSwitchState(props.id));
 
         const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
             const node = getNode(props.id);
@@ -38,9 +57,7 @@ export const Switch: InputCircuitComponent = {
                 console.error(`Node with id ${props.id} not found in React Flow instance.`);
                 return;
             }
-            states.set(node, event.target.checked);
-            EventQueue.enqueue({node: node, inputSnapshot: new Set(), targetHandle: ""})
-            componentUpdatedBus.emit('stateChange');
+            setSwitchState(node, event.target.checked);
         };
 
         return (
@@ -54,6 +71,7 @@ export const Switch: InputCircuitComponent = {
                 <MuiSwitch
                     className="nodrag"
                     size="small"
+                    checked={checked}
                     onChange={handleChange}
                     sx={{transform: 'rotate(-90deg)', position: 'absolute'}}
                 />

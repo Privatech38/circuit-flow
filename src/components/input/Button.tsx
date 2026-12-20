@@ -11,7 +11,18 @@ import {componentUpdatedBus} from "@/components";
 import {EventQueue} from "@/simulation/EventQueue.ts";
 import {setHandleOutputUpdate} from "@/simulation/WireManager.ts";
 
-const states = new Map<Node, boolean>();
+const states = new Map<string, boolean>();
+
+/** Sets the button state and queues the node, so the change propagates through the wires. */
+export function setButtonState(node: Node, value: boolean) {
+    states.set(node.id, value);
+    EventQueue.enqueue({node: node, inputSnapshot: new Set(), targetHandle: ""});
+    componentUpdatedBus.emit('stateChange');
+}
+
+export function getButtonState(nodeId: string): boolean {
+    return states.get(nodeId) ?? false;
+}
 
 export const Button: InputCircuitComponent = {
     handles: () => handleList([], ["out"]),
@@ -22,7 +33,7 @@ export const Button: InputCircuitComponent = {
     },
 
     evaluate: (node: Node) => {
-        setHandleOutputUpdate(node, "out", states.has(node) && states.get(node)!);
+        setHandleOutputUpdate(node, "out", states.get(node.id) ?? false);
     },
 
     component: (props: NodeProps<Node<CircuitComponentData>>) => {
@@ -35,9 +46,7 @@ export const Button: InputCircuitComponent = {
                 console.error(`Node with id ${props.id} not found in React Flow instance.`);
                 return;
             }
-            states.set(node, pressed);
-            EventQueue.enqueue({node: node, inputSnapshot: new Set(), targetHandle: ""})
-            componentUpdatedBus.emit('stateChange');
+            setButtonState(node, pressed);
         };
 
         return (
