@@ -67,7 +67,13 @@ const methodHandlers: Record<string, MethodHandler> = {
     "node.add": async (params) => ({node: await requestAddNode(params as AddNodeParams)}),
     "node.move": async (params) => ({node: await requestMoveNode(params as MoveNodeParams)}),
     "node.remove": async (params) => ({removed: await requestRemoveNode((params as { nodeId: string }).nodeId)}),
-    "component.listTypes": async () => ({types: Object.keys(componentRegistry)}),
+    "component.listTypes": async () => ({
+        components: Object.entries(componentRegistry).map(([type, component]) => ({
+            type,
+            handles: component.handles(),
+            ...(component.handleParameter && {handleParameter: component.handleParameter}),
+        })),
+    }),
 };
 
 function resolveBridgeUrl(): string {

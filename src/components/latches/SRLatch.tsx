@@ -1,3 +1,4 @@
+import {handleList} from "@/components/handles.ts";
 import {
     Handle, type Node,
     Position
@@ -8,6 +9,8 @@ import {getHandleState} from "@/simulation/ReactFlowUtils.ts";
 import {setHandleOutputUpdate} from "@/simulation/WireManager.ts";
 
 export const SRLatch: CircuitComponent = {
+    handles: () => handleList(["S", "R"], ["Q", "Q_not"]),
+
     initialize: (node: Node) => {
         setHandleOutputUpdate(node, "Q_not", true);
     },

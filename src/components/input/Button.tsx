@@ -1,3 +1,4 @@
+import {handleList} from "@/components/handles.ts";
 import {
     Handle,
     Position,
@@ -13,6 +14,8 @@ import {setHandleOutputUpdate} from "@/simulation/WireManager.ts";
 const states = new Map<Node, boolean>();
 
 export const Button: InputCircuitComponent = {
+    handles: () => handleList([], ["out"]),
+
 
     initialize: (node: Node) => {
         Button.evaluate(node);

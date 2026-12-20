@@ -1,3 +1,4 @@
+import {handleList} from "@/components/handles.ts";
 import {
     Handle,
     Position,
@@ -8,6 +9,8 @@ import type {CircuitComponent} from "@/components/Component.ts";
 import {setHandleOutputUpdate} from "@/simulation/WireManager.ts";
 
 export const NotGate: CircuitComponent = {
+    handles: () => handleList(["in"], ["out"]),
+
     evaluate: (node: Node, inputSnapshot: Set<string>) => {
         const inState = inputSnapshot.has("in");
         const output = !inState;

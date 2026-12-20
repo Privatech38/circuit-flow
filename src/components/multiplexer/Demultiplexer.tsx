@@ -1,3 +1,4 @@
+import {handleList, range} from "@/components/handles.ts";
 import {
     Handle,
     Position,
@@ -8,6 +9,8 @@ import type {CircuitComponent} from "@/components/Component.ts";
 import {setHandleOutputUpdate} from "@/simulation/WireManager.ts";
 import {
     clampSelectBits,
+    MIN_SELECT_BITS,
+    MAX_SELECT_BITS,
     computeMuxLayout,
     getSelectedIndex,
     type MultiplexerProps,
@@ -80,6 +83,12 @@ function DemultiplexerNode(props?: NodeProps) {
 }
 
 export const Demultiplexer: CircuitComponent = {
+    handles: (data) => {
+        const bits = clampSelectBits((data as Partial<MultiplexerProps> | undefined)?.selectBits);
+        return handleList(["in", ...range(bits).map((i) => `s${i}`)], range(2 ** bits).map((i) => `o${i}`));
+    },
+    handleParameter: {name: "selectBits", min: MIN_SELECT_BITS, max: MAX_SELECT_BITS},
+
     evaluate: (node: Node, inputSnapshot: Set<string>) => {
         const data = node.data as MultiplexerProps;
         const selectBits = clampSelectBits(data.selectBits);

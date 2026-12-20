@@ -1,3 +1,4 @@
+import {handleList} from "@/components/handles.ts";
 import {
     Handle, type Node,
     Position
@@ -7,6 +8,8 @@ import type {CircuitComponent} from "@/components/Component.ts";
 import {getWireState, setHandleOutputUpdate} from "@/simulation/WireManager.ts";
 
 export const TFlipFlop: CircuitComponent = {
+    handles: () => handleList(["T", "Clk"], ["Q", "Q_not"]),
+
     initialize: (node: Node) => {
         setHandleOutputUpdate(node, "Q_not", true);
     },

@@ -1,3 +1,4 @@
+import {handleList} from "@/components/handles.ts";
 import {
     Handle, type Node,
     Position
@@ -7,6 +8,8 @@ import type {CircuitComponent} from "@/components/Component.ts";
 import {setHandleOutputUpdate} from "@/simulation/WireManager.ts";
 
 export const NANDGate: CircuitComponent = {
+    handles: () => handleList(["a", "b"], ["out"]),
+
     evaluate: (node: Node, inputSnapshot: Set<string>) => {
         const isAOn = inputSnapshot.has("a");
         const isBOn = inputSnapshot.has("b");

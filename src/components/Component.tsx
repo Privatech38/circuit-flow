@@ -1,8 +1,13 @@
 import type {Node, NodeProps} from "@xyflow/react";
 import type {JSX} from "react/jsx-runtime";
+import type {HandleInfo, HandleParameter} from "@/components/handles.ts";
 import {LabelField} from "@/components/configuration/LabelField.tsx";
 
 export interface CircuitComponent {
+    /** The handles for the given node data (falls back to defaults). Keep in sync with the rendered <Handle>s. */
+    handles: (data?: Record<string, unknown>) => HandleInfo[];
+    /** Set when the node data changes the handle count. */
+    handleParameter?: HandleParameter;
     initialize?: (node: Node) => void;
     updateData?: (node: Node) => void;
     remove?: (node: Node) => void;

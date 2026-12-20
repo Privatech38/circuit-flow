@@ -1,3 +1,4 @@
+import {handleList} from "@/components/handles.ts";
 import {
     Handle, type Node,
     Position
@@ -7,6 +8,8 @@ import type {CircuitComponent} from "@/components/Component.ts";
 import {setHandleOutputUpdate} from "@/simulation/WireManager.ts";
 
 export const BufferGate: CircuitComponent = {
+    handles: () => handleList(["in"], ["out"]),
+
     component: () => (
             <div style={{position: 'relative', lineHeight: 0}}>
                 <GateSVG className="component-shape" height={50} />

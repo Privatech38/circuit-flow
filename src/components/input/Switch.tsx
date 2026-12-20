@@ -1,3 +1,4 @@
+import {handleList} from "@/components/handles.ts";
 import {
     Handle,
     Position,
@@ -16,6 +17,8 @@ import {EventQueue} from "@/simulation/EventQueue.ts";
 const states = new Map<Node, boolean>
 
 export const Switch: InputCircuitComponent = {
+    handles: () => handleList([], ["out"]),
+
 
     initialize: (node: Node) => {
         Switch.evaluate(node);

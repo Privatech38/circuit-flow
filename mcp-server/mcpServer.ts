@@ -125,16 +125,16 @@ export function createMcpServer(bridge: BridgeServer): McpServer {
         "circuit-flow://component-types",
         {
             title: "Circuit component types",
-            description: "Component type strings valid for the addNode tool's `type` parameter (e.g. 'switch', 'andGate', 'encoder'). Fixed by the app build, so this never changes at runtime.",
+            description: "Component types valid for the addNode tool's `type` parameter (e.g. 'switch', 'andGate', 'encoder'), each with its handles: `id` (use as sourceHandle/targetHandle in addConnection) and `type` ('output' handles are sources, 'input' handles are targets). Handles shown are for default settings; when `handleParameter` is present, that `data` field (e.g. selectBits) changes the handle count. Fixed by the app build, so this never changes at runtime.",
             mimeType: "application/json",
         },
         async (uri) => {
-            const {types} = await bridge.callApp("component.listTypes") as {types: string[]};
+            const {components} = await bridge.callApp("component.listTypes") as {components: unknown[]};
             return {
                 contents: [{
                     uri: uri.href,
                     mimeType: "application/json",
-                    text: JSON.stringify(types),
+                    text: JSON.stringify(components),
                 }],
             };
         },

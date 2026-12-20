@@ -1,3 +1,4 @@
+import {handleList} from "@/components/handles.ts";
 import {
     Handle, type Node,
     Position
@@ -8,6 +9,8 @@ import {setHandleOutputUpdate} from "@/simulation/WireManager.ts";
 import {getHandleState} from "@/simulation/ReactFlowUtils.ts";
 
 export const DFlipFlop: CircuitComponent = {
+    handles: () => handleList(["D", "Clk", "S", "R"], ["Q", "Q_not"]),
+
     initialize: (node: Node) => {
         setHandleOutputUpdate(node, "Q_not", true);
     },

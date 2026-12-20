@@ -1,3 +1,4 @@
+import {handleList} from "@/components/handles.ts";
 import {
     Handle,
     Position,
@@ -8,6 +9,8 @@ import type {InputCircuitComponent} from "@/components/Component.tsx";
 import {setHandleOutputUpdate} from "@/simulation/WireManager.ts";
 
 export const High: InputCircuitComponent = {
+    handles: () => handleList([], ["out"]),
+
     initialize: (node: Node) => {
         High.evaluate(node);
     },

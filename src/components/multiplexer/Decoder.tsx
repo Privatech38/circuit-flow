@@ -1,3 +1,4 @@
+import {handleList, range} from "@/components/handles.ts";
 import {
     Handle,
     Position,
@@ -7,7 +8,7 @@ import {
 import type {CircuitComponent, CircuitComponentData} from "@/components/Component.ts";
 import {setHandleOutputUpdate} from "@/simulation/WireManager.ts";
 import {
-    computeMuxLayout, DEFAULT_ENCODER_SLOTS, type EncoderData, INPUT_SPACING,
+    computeMuxLayout, DEFAULT_ENCODER_SLOTS, MIN_ENCODER_SLOTS, MAX_ENCODER_SLOTS, type EncoderData, INPUT_SPACING,
 } from "@/components/multiplexer/index.ts";
 
 // eslint-disable-next-line react-refresh/only-export-components -- CircuitComponent bundles data (evaluate) and the component together, so this file can't be component-only
@@ -63,6 +64,12 @@ function DecoderNode(props: NodeProps<Node<CircuitComponentData>>) {
 }
 
 export const Decoder: CircuitComponent = {
+    handles: (data) => {
+        const n = (data as Partial<EncoderData> | undefined)?.slots || DEFAULT_ENCODER_SLOTS;
+        return handleList(range(n).map((i) => `d${i}`), range(2 ** n).map((i) => `d${i}`));
+    },
+    handleParameter: {name: "slots", min: MIN_ENCODER_SLOTS, max: MAX_ENCODER_SLOTS},
+
     evaluate: (node: Node, inputSnapshot: Set<string>) => {
         const data = node.data as EncoderData;
         const numInputs = data?.slots || DEFAULT_ENCODER_SLOTS;

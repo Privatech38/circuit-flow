@@ -1,3 +1,4 @@
+import {handleList} from "@/components/handles.ts";
 import {Handle, type Node, Position} from '@xyflow/react';
 import ClockSVG from '@assets/components/input/Clock.svg?react';
 import type {InputCircuitComponent, CircuitComponentData} from "@/components/Component.tsx";
@@ -16,6 +17,8 @@ function getHalfPeriod(node: Node): number {
 }
 
 export const Clock: InputCircuitComponent = {
+    handles: () => handleList([], ["out"]),
+
     initialize: (node: Node) => {
         scheduleClock(node.id, getHalfPeriod(node), (high) => setHandleOutputUpdate(node, "out", high));
     },

@@ -1,3 +1,4 @@
+import {handleList} from "@/components/handles.ts";
 import {
     Handle,
     Position,
@@ -15,6 +16,8 @@ export type LightData = CircuitComponentData & {
 }
 
 export const Light: CircuitComponent = {
+    handles: () => handleList(["in"], []),
+
     evaluate: (node: Node, inputSnapshot: Set<string>) => {
         const isOn = inputSnapshot.has("in");
         const bulb = document.querySelector(`.react-flow__node[data-id="${node.id}"] .light-bulb`);
