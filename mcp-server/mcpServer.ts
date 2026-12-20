@@ -53,6 +53,21 @@ export function createMcpServer(bridge: BridgeServer): McpServer {
         () => callTool(bridge, "graph.getSnapshot"),
     );
     server.registerTool(
+        "getSignals",
+        {
+            description: "Debug wire signals. Returns the current HIGH/LOW level (1/0) of circuit ports, with the recorded history of transitions (simulation ms) when includeHistory is true. Filter by nodeId (and handleId) to keep output small. History is cleared when a simulation starts and covers the last 5 minutes of simulation time.",
+            inputSchema: {
+                nodeId: z.string().optional().describe("Only ports of this node"),
+                handleId: z.string().optional().describe("Only this port (requires nodeId in practice)"),
+                includeHistory: z.boolean().optional().describe("Include transitions; default true"),
+                fromTime: z.number().optional().describe("Only transitions at or after this simulation time (ms)"),
+                toTime: z.number().optional().describe("Only transitions at or before this simulation time (ms)"),
+                maxTransitions: z.number().int().positive().optional().describe("Max most-recent transitions per port; default 200"),
+            },
+        },
+        (params) => callTool(bridge, "signals.get", params),
+    );
+    server.registerTool(
         "addNode",
         {
             description: "Add a new component node to the circuit canvas.",

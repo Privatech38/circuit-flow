@@ -17,6 +17,7 @@ import {
     type MoveNodeParams,
 } from "@/simulation/GraphController.ts";
 import {componentRegistry} from "@/components/ComponentRegistry.ts";
+import {querySignals, type SignalQueryParams} from "@/bridge/signalQuery.ts";
 import type {Connection} from "@xyflow/react";
 
 /*
@@ -57,6 +58,7 @@ const methodHandlers: Record<string, MethodHandler> = {
         return {state: getSimulationState()};
     },
     "simulation.getState": async () => ({state: getSimulationState()}),
+    "signals.get": async (params) => querySignals((params ?? {}) as SignalQueryParams),
     "graph.getSnapshot": async () => ({nodes: getSimulationNodes(), edges: getSimulationEdges()}),
     "graph.addConnection": async (params) => ({edge: await requestAddConnection(params as Connection)}),
     "graph.removeConnection": async (params) => ({

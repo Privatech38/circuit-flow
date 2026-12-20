@@ -124,3 +124,11 @@ export function subscribeToHistory(callback: () => void): () => void {
     historyBus.on('change', callback);
     return () => historyBus.off('change', callback);
 }
+
+/** Every port that has been HIGH at some point in the retained history. */
+export function getRecordedPorts(): {nodeId: string; handleId: string}[] {
+    return [...history.keys()].map((key) => {
+        const [nodeId, handleId] = JSON.parse(key) as [string, string];
+        return {nodeId, handleId};
+    });
+}
