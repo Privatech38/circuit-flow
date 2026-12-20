@@ -1,3 +1,4 @@
+import {MAX_SELECT_BITS, MIN_SELECT_BITS} from "@/components/multiplexer/limits.ts";
 import {handleList, range} from "@/components/handles.ts";
 import {
     Handle,
@@ -9,8 +10,6 @@ import type {CircuitComponent} from "@/components/Component.ts";
 import {setHandleOutputUpdate} from "@/simulation/WireManager.ts";
 import {
     clampSelectBits,
-    MIN_SELECT_BITS,
-    MAX_SELECT_BITS,
     computeMuxLayout,
     getSelectedIndex,
     type MultiplexerProps,

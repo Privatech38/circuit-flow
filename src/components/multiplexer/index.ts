@@ -3,6 +3,13 @@ import {Demultiplexer} from "@/components/multiplexer/Demultiplexer.tsx";
 import type {CircuitComponentData} from "@/components/Component.ts";
 import {Encoder} from "@/components/multiplexer/Encoder.tsx";
 import {Decoder} from "@/components/multiplexer/Decoder.tsx";
+import {
+    DEFAULT_ENCODER_SLOTS, DEFAULT_SELECT_BITS, MAX_ENCODER_SLOTS, MAX_SELECT_BITS, MIN_ENCODER_SLOTS, MIN_SELECT_BITS,
+} from "@/components/multiplexer/limits.ts";
+
+export {
+    DEFAULT_ENCODER_SLOTS, DEFAULT_SELECT_BITS, MAX_ENCODER_SLOTS, MAX_SELECT_BITS, MIN_ENCODER_SLOTS, MIN_SELECT_BITS,
+};
 
 export const MultiplexerType = {
     MUX: "multiplexer",
@@ -26,18 +33,12 @@ export type MultiplexerProps = CircuitComponentData & {
     selectBits: number;
 }
 
-export const MIN_SELECT_BITS = 1;
-export const MAX_SELECT_BITS = 4;
-export const DEFAULT_SELECT_BITS = 2;
 
 // Common logic for encoders
 export type EncoderData = CircuitComponentData & {
     slots: number;
 }
 
-export const MIN_ENCODER_SLOTS = 1;
-export const MAX_ENCODER_SLOTS = 8;
-export const DEFAULT_ENCODER_SLOTS = 4;
 
 
 export const ANGLE = (20 / 180) * Math.PI; // 20 degrees in radians

@@ -1,3 +1,4 @@
+import {DEFAULT_ENCODER_SLOTS, MAX_ENCODER_SLOTS, MIN_ENCODER_SLOTS} from "@/components/multiplexer/limits.ts";
 import {handleList, range} from "@/components/handles.ts";
 import {
     Handle,
@@ -8,7 +9,7 @@ import {
 import type {CircuitComponent, CircuitComponentData} from "@/components/Component.ts";
 import {setHandleOutputUpdate} from "@/simulation/WireManager.ts";
 import {
-    computeMuxLayout, DEFAULT_ENCODER_SLOTS, MIN_ENCODER_SLOTS, MAX_ENCODER_SLOTS, type EncoderData, INPUT_SPACING,
+    computeMuxLayout, type EncoderData, INPUT_SPACING,
 } from "@/components/multiplexer/index.ts";
 
 // eslint-disable-next-line react-refresh/only-export-components -- CircuitComponent bundles data (evaluate) and the component together, so this file can't be component-only
